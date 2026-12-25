@@ -1,0 +1,37 @@
+#languageControl{position:absolute;z-index:12;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#17384a;color:#ffe9b9;border:1px solid #ffe9b9;box-shadow:0 0 0 2px #17384a;padding:4px 7px;font-size:clamp(11px,1.65vw,15px)}
+#languageControl select{border:0;background:#17384a;color:#ffe9b9;font:inherit;cursor:pointer;max-width:100px}
+#languageControl option{color:#ffe9b9;background:#17384a}
+html[lang=en] h1.title{font-size:clamp(23px,min(4.8vw,9vh),52px)!important;transform:rotate(-1deg)}
+html[lang=en] .fn-kicker{letter-spacing:1px}
+html[lang=en] .fn-play-wrap .fn-rule-pill{font-size:clamp(9px,min(1.4vw,3vh),15px);white-space:normal;min-width:0}
+html[lang=en] .fn-rule-pill span{white-space:normal}
+html[lang=en] .berry-name{font-size:clamp(11px,1.55vw,16px)}
+html[lang=en] .berry-tag,html[lang=en] .berry-flavor{font-size:clamp(9px,1.22vw,13px);white-space:normal}
+html[lang=en] .fn-ninja-badge{font-size:clamp(12px,1.9vw,20px)}
+html[lang=en] #startOverlay #journal{letter-spacing:0}
+html[lang=en] #scroll .record>div{white-space:normal;line-height:1.15}
+html[lang=en] #scroll .record{font-size:clamp(10px,1.55vw,16px)}
+html[lang=en] #brewState{writing-mode:horizontal-tb;letter-spacing:0;max-width:85%;font-size:.75em}
+html[lang=en] #juiceLabel{font-size:.76em;text-align:center;letter-spacing:0;line-height:1.1}
+html[lang=en] #scroll header{letter-spacing:0}
+html[lang=en] #scroll .taste b{letter-spacing:0}
+html[lang=en] #pick span{font-size:clamp(10px,1.4vw,14px)}
+html[lang=en] #pick em{font-size:clamp(9px,1.15vw,12px)}
+html[lang=en] #orderBar:not(:empty):not([hidden]){font-size:clamp(10px,1.5vw,17px);max-width:52vw;white-space:normal;text-align:center}
+html[lang=en] #brewHint:not([hidden]){white-space:normal;text-align:center;max-width:78vw;width:max-content}
+html[lang=en] #meter:not(:empty){font-size:clamp(10px,1.55vw,16px)}
+@font-face{font-family:Yuji;src:url('../assets/fonts/Yuji.woff?v=954') format('woff');font-display:swap}
+html[lang=ja] body,html[lang=ja] button,html[lang=ja] select,html[lang=ja] #pick button,html[lang=ja] #pick em,html[lang=ja] #meter,html[lang=ja] #orderBar,html[lang=ja] #archive *,html[lang=ja] .berry-name,html[lang=ja] .berry-tag,html[lang=ja] .stat-line,html[lang=ja] .fn-rule-pill,html[lang=ja] .berry-item,html[lang=ja] #scroll *,html[lang=ja] #pauseTip,html[lang=ja] #phase9,html[lang=ja] #brewHint{font-family:Yuji,Iansui,serif!important}
+html[lang=ja] h1.title{font-family:Yuji,Iansui,serif!important;font-size:clamp(22px,min(4.6vw,9.8vh),57px)!important}
+html[lang=ja] .fn-play-wrap .fn-rule-pill{font-size:clamp(9px,min(1.42vw,3.2vh),16px);white-space:normal}
+html[lang=ja] .berry-name{font-size:clamp(11px,1.55vw,16px)}
+html[lang=ja] #pick span{font-size:clamp(10px,1.4vw,15px)}
+@media(max-height:350px){#languageControl{padding:2px 4px;top:6px}}
+@media(max-width:590px){#languageControl{left:52%;font-size:10px}#languageControl select{max-width:80px}html[lang=en] #archive header button{font-size:10px;padding:4px}html[lang=en] #pick canvas{height:20vh}html[lang=en] #scroll #finalMaxCombo{font-size:9px}}
+/* Keep the locale control clear of the central title and the two tool buttons. */
+#languageControl{left:auto;right:clamp(84px,13vw,120px);transform:none}
+@media(max-width:590px){#languageControl{left:auto;right:80px;max-width:106px}}
+html[lang=ja] .fn-ninja-badge{white-space:nowrap;font-size:clamp(11px,1.8vw,18px);padding-inline:5px}
+#languageControl svg{flex:none}
+#languageControl{right:clamp(102px,13vw,126px)}
+@media(max-width:590px){#languageControl{right:102px}}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pokémon Berry Ninja · V9.5.4</title>
+  
+
+
+
+
+
+
+<link rel="preload" href="./assets/fonts/Iansui.woff?v=954" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./css/game.css?v=954">
+<link rel="stylesheet" href="./css/audio.css?v=954">
+<script>(()=>{const pages={zh:'index.html',ja:'ja.html',en:'en.html'}, current='en'; let saved;try{saved=localStorage.getItem('berryNinjaLang')}catch(e){};const requested=new URLSearchParams(location.search).get('lang');const pref=(navigator.language||'').toLowerCase();let desired=pages[requested]?requested:pages[saved]?saved:pref.startsWith('ja')?'ja':pref.startsWith('en')?'en':'zh';if(current==='zh'&&desired!=='zh'){location.replace('./'+pages[desired]);return;}try{localStorage.setItem('berryNinjaLang',current)}catch(e){};document.addEventListener('DOMContentLoaded',()=>{const select=document.getElementById('languageSelect');select.value=current;select.addEventListener('change',()=>{const lang=select.value;if(!pages[lang])return;try{localStorage.setItem('berryNinjaLang',lang)}catch(e){};location.href='./'+pages[lang]+'?lang='+lang;});});})();</script>
+<link rel="stylesheet" href="./css/locale.css?v=954">
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 直向提示遮罩 -->
+  <div id="rotateOverlay">
+    <div class="rotate-icon">📱</div>
+    <h2 style="margin:0;color:#ffe066;font-size:22px;">Rotate your device</h2>
+    <p style="margin:0;color:#f0dfc8;font-size:14px;">Turn to landscape, then tap fullscreen to play.</p>
+  </div>
+
+  <!-- 封面右上角工具列 -->
+  <div id="coverTools">
+    <button id="coverMuteBtn" class="btn-pill icon-only" type="button" aria-label="Audio settings"></button>
+    <button id="coverFsBtn" class="btn-pill icon-only" type="button" aria-label="Toggle fullscreen"></button>
+  </div>
+
+  <!-- 遊戲中 HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="hud-pill">
+        <div id="scoreDisplay">0</div>
+        <div id="bestDisplay">Best: 0</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-pill">
+        <div id="livesDisplay"></div>
+      </div>
+      <button id="hudMuteBtn" class="btn-pill" type="button" aria-label="Audio settings"></button>
+      <button id="hudPauseBtn" class="btn-pill" type="button" aria-label="Pause game" title="Pause game"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+      <button id="hudFsBtn" class="btn-pill" type="button" aria-label="Toggle fullscreen"></button>
+    </div>
+  </div>
+
+  <dialog id="audioSettings" aria-label="Audio settings">
+<header><strong>Audio settings</strong><button id="audioClose" aria-label="Close audio settings" type="button">×</button></header>
+<label for="musicLevel"><span>Music</span><output id="musicValue"></output></label>
+<input id="musicLevel" type="range" min="0" max="100" step="1" aria-label="Music volume">
+<label for="effectsLevel"><span>Effects</span><output id="effectsValue"></output></label>
+<input id="effectsLevel" type="range" min="0" max="100" step="1" aria-label="Effects volume">
+<button id="muteAll" type="button" aria-pressed="false">Mute all</button>
+</dialog>
+<dialog id="archive"></dialog><div id="phase9"></div><dialog id="pick"></dialog><div id="orderBar"></div><div id="meter"></div><div id="comboBanner"></div><div id="sunStatus" hidden></div><div id="brewHint" hidden></div><button id="brewFinish" hidden>Finish blend</button>
+
+  <!-- Water Shuriken技能按鈕 -->
+  <button id="shurikenBtn" type="button" aria-label="Water Shuriken">
+    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    </svg>
+    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    </svg>
+    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    </svg>
+    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    </svg>
+    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    </svg>
+  </button>
+
+  <!-- Start畫面 -->
+  <div id="startOverlay" class="overlay">
+    <button id="special" onclick="board()">Trials</button><button id="journal" onclick="openArchive()">Scrolls</button><label id="languageControl"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.5" ry="8"/><path d="M2 10h16M4 5.5h12M4 14.5h12"/></svg><select id="languageSelect" aria-label="Language"><option value="zh">繁體中文</option><option value="ja">日本語</option><option value="en">English</option></select></label><div class="fn-cover">
+      <div class="fn-side-ninja">
+        <canvas width="400" height="400" class="fn-ninja-img fn-ninja-left"></canvas>
+        <div class="fn-ninja-badge">Greninja</div>
+      </div>
+
+      <div class="fn-center">
+        <div class="fn-logo-wrap">
+          <div class="fn-kicker">Woodblock Iaido</div>
+          <h1 class="title">Pokémon Berry Ninja</h1>
+        </div>
+
+        <div class="fn-parchment">
+          <div class="fn-parchment-head">
+            <div class="dex-tabs" role="tablist">
+              <button id="tabBerries" class="dex-tab active" type="button" role="tab" aria-selected="true">Berries</button>
+              <button id="tabHazards" class="dex-tab" type="button" role="tab" aria-selected="false">Pokémon</button>
+            </div>
+            <div id="turns"><button aria-label="Previous berries"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M11 2L5 8L11 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><button aria-label="Next berries"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 2L11 8L5 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div><span id="dexHint"></span>
+          </div>
+          <div id="pageBerries" class="dex-page berry-slider active">
+            <div class="berry-item">
+              <canvas data-icon="oran"></canvas>
+              <div class="berry-name">Oran Berry</div>
+              <div class="berry-tag">Medium · +15</div>
+              <div class="berry-flavor">All flavors</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="sitrus"></canvas>
+              <div class="berry-name">Sitrus Berry</div>
+              <div class="berry-tag">Large · +1 HP</div>
+              <div class="berry-flavor">All flavors</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="leppa"></canvas>
+              <div class="berry-name">Leppa Berry</div>
+              <div class="berry-tag">Medium · +1 PP</div>
+              <div class="berry-flavor">Spicy</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="rawst"></canvas>
+              <div class="berry-name">Rawst Berry</div>
+              <div class="berry-tag">Small · +25</div>
+              <div class="berry-flavor">Bitter</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="pinap"></canvas>
+              <div class="berry-name">Pinap Berry</div>
+              <div class="berry-tag">Large · +10</div>
+              <div class="berry-flavor">Spicy・Sour</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="tamato"></canvas>
+              <div class="berry-name">Tamato Berry</div>
+              <div class="berry-tag">Medium · +20</div>
+              <div class="berry-flavor">Spicy・Dry</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="durin"></canvas>
+              <div class="berry-name">Durin Berry</div>
+              <div class="berry-tag">Large · +14</div>
+              <div class="berry-flavor">Bitter・Sour</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="cornn"></canvas>
+              <div class="berry-name">Cornn Berry</div>
+              <div class="berry-tag">Medium · +22</div>
+              <div class="berry-flavor">Sweet・Bitter</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="melon"></canvas>
+              <div class="berry-name">Aguav Berry</div>
+              <div class="berry-tag">Medium · +18</div>
+              <div class="berry-flavor">Spicy・Sweet</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="spikypur"></canvas>
+              <div class="berry-name">Wiki Berry</div>
+              <div class="berry-tag">Small · +25</div>
+              <div class="berry-flavor">Sweet・Dry</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="bicolor"></canvas>
+              <div class="berry-name">Pamtre Berry</div>
+              <div class="berry-tag">Large · +12</div>
+              <div class="berry-flavor">Dry・Bitter</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="cheri"></canvas>
+              <div class="berry-name">Cheri Berry</div>
+              <div class="berry-tag">Small · +30</div>
+              <div class="berry-flavor">Spicy</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="chesto"></canvas>
+              <div class="berry-name">Chesto Berry</div>
+              <div class="berry-tag">Small · +20</div>
+              <div class="berry-flavor">Sour</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="lum"></canvas>
+              <div class="berry-name">Lum Berry</div>
+              <div class="berry-tag">Medium · +20</div>
+              <div class="berry-flavor">Spicy, Sweet, Dry, Bitter</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="pecha"></canvas>
+              <div class="berry-name">Pecha Berry</div>
+              <div class="berry-tag">Medium · +18</div>
+              <div class="berry-flavor">Sweet</div>
+            </div>
+            <div class="berry-item">
+              <canvas data-icon="aspear"></canvas>
+              <div class="berry-name">Aspear Berry</div>
+              <div class="berry-tag">Medium · +18</div>
+              <div class="berry-flavor">Dry</div>
+            </div>
+<div class="berry-item"><canvas data-icon="payapa"></canvas><div class="berry-name">Payapa Berry</div><div class="berry-tag">Medium · +20</div><div class="berry-flavor">Sour・Sweet</div></div>
+<div class="berry-item"><canvas data-icon="yache"></canvas><div class="berry-name">Yache Berry</div><div class="berry-tag">Large · +14</div><div class="berry-flavor">Sour・Dry</div></div>
+<div class="berry-item"><canvas data-icon="wepear"></canvas><div class="berry-name">Wepear Berry</div><div class="berry-tag">Small · +25</div><div class="berry-flavor">Sour・Bitter</div></div>
+          </div>
+          <div id="pageHazards" class="dex-page hazard-grid">
+            <div class="berry-item danger">
+              <canvas data-icon="applin"></canvas>
+              <div class="berry-name">Applin <span style="font-size:10px;color:#a81c1c;font-weight:800;">60%</span></div>
+              <div class="berry-tag">Pounce</div>
+              <div class="berry-flavor">-1 HP</div>
+            </div>
+            <div class="berry-item danger">
+              <canvas data-icon="cherubi"></canvas>
+              <div class="berry-name">Cherubi <span style="font-size:10px;color:#a81c1c;font-weight:800;">25%</span></div>
+              <div class="berry-tag">Sunny Day</div>
+              <div class="berry-flavor">Sun 6s · speed +20%</div>
+            </div>
+            <div class="berry-item danger">
+              <canvas data-icon="bounsweet"></canvas>
+              <div class="berry-name">Bounsweet <span style="font-size:10px;color:#a81c1c;font-weight:800;">15%</span></div>
+              <div class="berry-tag">Sweet Scent</div>
+              <div class="berry-flavor">Attract Applin for 6s</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fn-play-wrap">
+          <button id="startBtn" class="fn-play-btn" type="button" aria-label="Start game">
+            <div class="fn-play-ring"></div>
+            <div class="fn-play-core">
+              <span>Start</span>
+              <span>TRAIN</span>
+            </div>
+          </button>
+          <div class="fn-rule-pill">
+<span><svg viewBox="0 0 24 24"><path d="M2 21Q16 16 22 2Q12 13 2 21Z" fill="#ffde91"/><path d="M3 13L9 20M5 5V11M2 8H8" stroke="#ffde91" stroke-width="1.6"/></svg>Swipe berries; chain slices for points.</span>
+<span><svg viewBox="0 0 24 24"><path d="M12 21C-10 7 6 -1 12 7C18 -1 34 7 12 21Z" fill="#dc5841" stroke="#ffe6ab" stroke-width="1.5"/></svg>Missing berries or slicing Applin costs a life.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fn-side-ninja">
+        <canvas width="400" height="400" class="fn-ninja-img fn-ninja-right"></canvas>
+        <svg class="windmark" viewBox="0 0 160 80" aria-hidden="true"><g fill="none" stroke="#18364a" stroke-width="3"><path d="M17 46Q51 6 88 26Q105 38 118 18M25 52Q54 19 78 32T114 37M41 57Q58 43 80 49T115 48M54 64Q76 55 96 62"/></g><path d="M24 4L38 24L62 19L43 35L49 58L33 40L9 44L28 29Z" fill="#a43022" stroke="#ffe7ae"/><circle cx="36" cy="31" r="3" fill="#ffe7ae"/></svg>
+        <div class="fn-ninja-badge">Accelgor</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暫停畫面 -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="card pause-card" role="dialog" aria-modal="true" aria-label="Paused"><div id="pauseMode"></div>
+      <h2 class="title" style="font-size:30px;">Paused</h2>
+      <div class="stat-line" id="pauseScore">Score: 0</div>
+      <div id="pauseTip"></div><button id="pauseAudioBtn" type="button" class="btn-pill">Audio settings</button><button id="resumeBtn" class="btn-primary" type="button">Resume</button>
+      <button id="quitBtn" class="btn-pill" type="button" style="justify-content:center;">Back to title</button>
+    </div>
+  </div>
+
+  <!-- 結束畫面 -->
+  <div id="gameOverOverlay" class="overlay hidden">
+    <section id="scroll">
+      <header><h2>Training complete</h2><span id="course"></span></header>
+      <div class="pages">
+       <section class="brew">
+        <canvas id="vista" width="650" height="650"></canvas>
+        <canvas id="shuckleCanvas"></canvas>
+        <b id="brewState"></b>
+        <div id="juiceLabel"></div>
+       </section>
+       <section class="taste">
+        <b>Flavor profile</b>
+        <canvas id="flavorCanvas"></canvas>
+        <div id="flavorSummary"></div>
+       </section>
+       <section class="record">
+        <div class="scoreline"><strong id="finalScore"></strong><span id="rankSeal"></span><small>pts</small><span id="newBestBadge">NEW</span></div>
+        <div id="finalBest"></div>
+        <div id="finalSliced"></div>
+        <div id="finalMaxCombo"></div>
+        <small id="rankTarget952" hidden></small>
+        <div class="again"><button id="gameOverQuitBtn">Title</button><button id="restartBtn">Play again</button></div>
+       </section>
+      </div>
+    </section>
+  </div>
+  <script src="./js/audio.en.js?v=954"></script>
+<script src="./js/refine.en.js?v=954"></script><script src="./js/game.en.js?v=954"></script>
+</body>
+</html>
