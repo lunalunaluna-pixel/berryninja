@@ -699,10 +699,19 @@ const brewFinish=document.getElementById('brewFinish'),brewHint=document.getElem
 function startBrew(i){brewTarget=i;practice=false;stage=4;archive.close();startGame()}
 function brewMatch(){if(slicedBerries.length<4)return false;let v=computeFlavorProfile().sums,t=v.reduce((a,b)=>a+b,0)||1;return drinks[brewTarget][3](v.map(x=>x/t))}
 brewFinish.onclick=()=>{if(stage===4&&running&&!paused&&slicedCount>=4)endGame()}
+// Mastery is based on execution as well as score; original saved rankings are never downgraded.
+const sTrial=[0,23,36,31];
+function precision952(){return slicedCount?Math.floor(100*perfect/slicedCount):0}
 function rank9(){
  if(stage===4)return brewMatch()?'成':'未'
- if(stage){if(!win())return 'C';return mistakes===0&&loot>=needed[stage]+3?'S':mistakes<=1?'A':'B'}
- return score>=4500&&perfect>=12?'S':score>=2000?'A':score>=800?'B':'C'
+ if(stage){if(!win())return 'C';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
+ if(daily)return score>=3100&&precision952()>=45&&maxCombo>=5&&errors<=4?'S':score>=1400?'A':score>=650?'B':'C'
+ return score>=8500&&precision952()>=35&&maxCombo>=6&&errors<=8?'S':score>=2000?'A':score>=800?'B':'C'
+}
+function rankTarget952(){
+ if(stage===4||practice)return ''
+ if(stage)return 'S：零失誤・'+sTrial[stage]+' 果・精斬七成'
+ return daily?'S：3100 分・精斬 45%・五連・失誤最多 4':'S：8500 分・精斬 35%・六連・失誤最多 8'
 }
 function getDrink(){
  if(slicedBerries.length<4)return null
@@ -732,10 +741,15 @@ function printCup(c,i,w,h){
  c.translate(89,58);drawBerryJuiceCup(c,0,0,d[1],0,0,0);c.restore()
 }
 const archive=document.getElementById('archive')
-function openArchive(which='drinks'){
- archive.innerHTML='<header><b>修行卷物</b><button data-a="drinks">飲品</button><button data-a="medals">成就</button><button data-a="brew">調飲</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>'
+function openArchive(which='medals'){
+ archive.innerHTML='<header><b>修行卷物</b><button data-a="medals">成就</button><button data-a="drinks">飲品</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>'
  archive.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='close'?archive.close():openArchive(b.dataset.a))
  let g=archive.querySelector('section')
+ if(which==='drinks'||which==='brew'){
+  let tabs=document.createElement('nav');tabs.className='drink-tabs';tabs.setAttribute('aria-label','飲品');
+  tabs.innerHTML='<button data-sub="drinks">飲品收藏</button><button data-sub="brew">調飲修行</button>';
+  g.before(tabs);tabs.querySelectorAll('[data-sub]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.sub===which));b.onclick=()=>openArchive(b.dataset.sub)})
+ }
  extra95(which,g);if(which==='drinks')drinks.forEach((d,i)=>{
  let a=document.createElement('article'),known=book.drinks[i];a.innerHTML='<canvas width="180" height="110"></canvas><b>'+ (known?d[0]:'未入冊')+'</b><small>'+d[2]+'</small><em>'+ (known?'已調製 '+known+' 次':'尚未取得')+'</em>'
  printCup(a.querySelector('canvas').getContext('2d'),i,180,110);if(!known)a.querySelector('canvas').style.filter='grayscale(1) opacity(.55)';g.append(a)
@@ -745,7 +759,7 @@ function openArchive(which='drinks'){
  if(which==='brew')drinks.forEach((d,i)=>{let a=document.createElement('button');a.innerHTML='<canvas width="180" height="110"></canvas><b>'+d[0]+'</b><small>'+d[2]+'</small><small>精配・'+fine95[i]+'</small><em>最佳・'+grades[quality[i]||0]+'</em>';printCup(a.querySelector('canvas').getContext('2d'),i,180,110);a.onclick=()=>startBrew(i);g.append(a)})
  if(which==='practice')[0,1,2,3].forEach(i=>{let a=document.createElement('button');a.innerHTML='<b>'+names[i]+'</b><small>'+ (i?notes[i]:'辨識樹果、練習飛水手裡劍')+'</small>';a.onclick=()=>{practice=true;stage=i;archive.close();startGame()};g.append(a)})
  if(!archive.open)archive.showModal()
- archive.scrollTop=0;archive.querySelector('[data-a="'+which+'"]').setAttribute('aria-pressed','true')
+ archive.scrollTop=0;archive.querySelector('[data-a="'+(which==='brew'?'drinks':which)+'"]').setAttribute('aria-pressed','true')
 }
 let phaseTimer;function phase9(t){let b=document.getElementById('phase9');b.textContent=t;b.classList.add('on');clearTimeout(phaseTimer);phaseTimer=setTimeout(()=>b.classList.remove('on'),780)}
 function trialPhase(){return elapsed<11?0:elapsed<23?1:2}
@@ -861,7 +875,7 @@ function board(){
  pick.lastChild.onclick=()=>pick.close()
  for(let i=1;i<4;i++){
  let a=document.createElement('button')
- a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+'</span><em>目標 '+goals[i]+' 分　'+(localStorage.getItem('pass9-'+i)?'已通關':localStorage.getItem('pass8-'+i)?'舊版通關':'挑戰')+(localStorage.getItem('trialBest8-'+i)?'　舊績 '+localStorage.getItem('trialBest8-'+i):'')+'</em>'
+ a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+'</span><em>目標 '+goals[i]+' 分　'+(localStorage.getItem('pass9-'+i)?'已通關':localStorage.getItem('pass8-'+i)?'舊版通關':'挑戰')+(localStorage.getItem('trialBest8-'+i)?'　舊績 '+localStorage.getItem('trialBest8-'+i):'')+'</em><small class="trial-s-target">S：零失誤・'+sTrial[i]+' 果・精斬七成</small>'
  let c=a.firstChild.getContext('2d');landscape(c,400,210,i);c.shadowColor="#ffeabc";c.shadowBlur=5;poke(c,i,200,103,85)
  a.onclick=()=>{practice=false;stage=i;pick.close();startGame()}
  pick.querySelector('div').append(a)
@@ -892,7 +906,7 @@ function frame(dt){
 }
 function markFruit(e,dt){
  e.age+=dt
- if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#183242';ctx.fillRect(-33,-e.radius-22,66,17);ctx.fillStyle='#ffe6b1';ctx.font='12px Pen,serif';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
+ if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#183242';ctx.fillRect(-33,-e.radius-22,66,17);ctx.fillStyle='#ffe6b1';ctx.font='12px Iansui,serif';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
  if(stage===1&&e.age>1.33||stage===3&&e.age>1.33&&!e.shot)return true
  if(stage===3&&e.mark&&e.age>=e.limit){
  if(!prefs.low){ctx.save();ctx.strokeStyle='#ebc0ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.restore()}
@@ -909,7 +923,7 @@ function markFruit(e,dt){
  let col=stage===1?['#ff8369','#ffaddb','#b5df76','#9aeaff','#ffe06a'][e.berry.flavor.indexOf(1)]:stage===2?'#ffdc53':'#e3a6ff'
  ctx.strokeStyle='#211a31';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,e.radius+6,0,7);ctx.stroke();ctx.shadowColor=col;ctx.shadowBlur=4;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,e.radius+6,0,7);ctx.stroke()
  if(stage===1){
- ctx.fillStyle='#211932';ctx.fillRect(-17,-e.radius-29,34,23);ctx.fillStyle=col;ctx.font='bold 16px Ink,Pen,serif';ctx.textAlign='center';ctx.fillText('辣甜澀苦酸'[e.berry.flavor.indexOf(1)],0,-e.radius-11)
+ ctx.fillStyle='#211932';ctx.fillRect(-17,-e.radius-29,34,23);ctx.fillStyle=col;ctx.font='bold 16px Iansui,serif';ctx.textAlign='center';ctx.fillText('辣甜澀苦酸'[e.berry.flavor.indexOf(1)],0,-e.radius-11)
  }
  if(stage===3){
  let x=ax-e.x,y=ay-e.y,u=e.age/e.limit
@@ -1036,7 +1050,8 @@ function markFruit(e,dt){
       document.getElementById('rankSeal').textContent=practice?'練':rank9();document.getElementById('finalScore').textContent = score;
       document.getElementById('finalBest').textContent = daily?'今日最佳 '+Math.max(previous,score):stage===4?'目標・'+drinks[brewTarget][0]:stage?'目標 '+goals[stage]+'　最佳 '+Math.max(previous,score): `最高分：${bestScore}`;
       document.getElementById('finalSliced').textContent = stage?progress(): `切開樹果：${slicedCount} 顆`;
-      document.getElementById('finalMaxCombo').textContent = practice?'練習不計紀錄':`連擊 ${maxCombo}・精準 ${perfect}`+(fresh?'・新藏 '+fresh:'');
+      document.getElementById('finalMaxCombo').textContent = practice?'練習不計紀錄':`連擊 ${maxCombo}・精斬 ${perfect}（${precision952()}%）`+(fresh?'・新藏 '+fresh:'');
+      const rankTarget=document.getElementById('rankTarget952');rankTarget.textContent=rankTarget952();rankTarget.hidden=!rankTarget.textContent;
       document.getElementById('newBestBadge').style.display = !practice&&isNewBest ? 'inline-block' : 'none';
       gameOverOverlay.classList.remove('hidden');
       renderJuiceResult();
@@ -1097,7 +1112,7 @@ function markFruit(e,dt){
       });
 
       // 軸線與標籤
-      c.font = '400 13px Ink,Pen,serif';
+      c.font = '400 13px Iansui,serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       for (let i = 0; i < 5; i++) {
@@ -1764,7 +1779,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         const a = Math.min(1, ft.life / (ft.maxLife * 0.55));
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.font = `400 ${Math.round(22 * ft.scale)}px Ink,Pen,sans-serif`;
+        ctx.font = `400 ${Math.round(22 * ft.scale)}px Iansui,serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 4;
         ctx.strokeStyle = 'rgba(28, 12, 4, 0.88)';

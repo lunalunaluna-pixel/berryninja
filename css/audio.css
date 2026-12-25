@@ -1,9 +1,9 @@
-#audioSettings{margin:0;inset:max(52px,calc(env(safe-area-inset-top) + 48px)) max(13px,env(safe-area-inset-right)) auto auto;width:min(315px,87vw);max-height:calc(100dvh - 68px);overflow:auto;padding:14px 17px;background:#19384a;color:#ffebbf;border:4px double #edce91;outline:2px solid #142b3b;border-radius:2px;box-shadow:5px 7px #071c2c80;font-family:Pen,serif;touch-action:pan-y}
+#audioSettings{margin:0;inset:max(52px,calc(env(safe-area-inset-top) + 48px)) max(13px,env(safe-area-inset-right)) auto auto;width:min(315px,87vw);max-height:calc(100dvh - 68px);overflow:auto;padding:14px 17px;background:#19384a;color:#ffebbf;border:4px double #edce91;outline:2px solid #142b3b;border-radius:2px;box-shadow:5px 7px #071c2c80;font-family:Iansui,serif;touch-action:pan-y}
 #audioSettings::backdrop{background:#0d25344d}
 #audioSettings header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:7px;border-bottom:1px solid #ac986b}
-#audioSettings strong{font:22px Ink,Pen,serif;letter-spacing:.13em}
-#audioSettings button{border:1px solid #e8c98b;background:#19384a;color:#ffebbf;padding:5px 10px;cursor:pointer;min-height:32px;font:17px Pen,serif;touch-action:manipulation}
-#audioSettings #audioClose{width:34px;font:24px/1 Pen,serif;padding:2px}
+#audioSettings strong{font:22px Iansui,serif;letter-spacing:.13em}
+#audioSettings button{border:1px solid #e8c98b;background:#19384a;color:#ffebbf;padding:5px 10px;cursor:pointer;min-height:32px;font:17px Iansui,serif;touch-action:manipulation}
+#audioSettings #audioClose{width:34px;font:24px/1 Iansui,serif;padding:2px}
 #audioSettings label{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:4px}
 #audioSettings output{font-variant-numeric:tabular-nums;color:#ffe0a0}
 #audioSettings input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:30px;background:transparent;margin:0 0 10px;touch-action:pan-x;cursor:pointer}

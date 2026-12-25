@@ -17,7 +17,7 @@ function extra95(which,g){
  el.onclick=()=>{prefs[key]=!prefs[key];localStorage.setItem('bn95options',JSON.stringify(prefs));sync()};sync();g.append(el)}
  }
  if(which==='daily'){
- let day=date95(),a=document.createElement('button');a.style.gridColumn='1/-1'
+ let day=date95(),a=document.createElement('button');a.className='daily-card';a.style.gridColumn='1/-1'
  a.innerHTML='<b>每日修行 ／ '+day+'</b><span>限時 45 秒・三顆心・固定果序</span><span>'+['精斬再加 5 分','連擊獎勵加倍','每果加 3 分'][Number(day.replaceAll('-',''))%3]+'</span><span>今日最佳 '+(localStorage.getItem('bn95day'+day)||0)+' 分</span><b>開始挑戰</b>'
  a.onclick=()=>{archive.close();stage=0;practice=false;daily=true;startGame()};g.append(a)
  }
@@ -36,7 +36,7 @@ function ink95(){
  }
  ctx.restore()
 }
-const fine95=['甜苦各40%以上，差距≤12%','辣≥80%','澀酸各≥40%','五味差距≤6%','甜≥80%','苦酸各≥43%','澀≥80%','酸≥80%','苦≥80%','十種樹果','四種樹果']
+const fine95=['甜苦各40%以上，差距不超過12%','辣至少80%','澀酸各至少40%','五味差距不超過6%','甜至少80%','苦酸各至少43%','澀至少80%','酸至少80%','苦至少80%','十種樹果','四種樹果']
 function seal95(c){
- c.save();c.translate(185,35);c.rotate(-.12);c.strokeStyle='#aa3926';c.fillStyle='#a53221';c.lineWidth=2;c.strokeRect(-16,-20,32,40);c.strokeRect(-13,-17,26,34);c.font='15px Ink,Pen,serif';c.textAlign='center';let word=stage===4?grades[grade95()]:'錦釀';c.fillText(word[0],0,-3);c.fillText(word[1],0,13);c.restore()
+ c.save();c.translate(185,35);c.rotate(-.12);c.strokeStyle='#aa3926';c.fillStyle='#a53221';c.lineWidth=2;c.strokeRect(-16,-20,32,40);c.strokeRect(-13,-17,26,34);c.font='15px Iansui,serif';c.textAlign='center';let word=stage===4?grades[grade95()]:'錦釀';c.fillText(word[0],0,-3);c.fillText(word[1],0,13);c.restore()
 }

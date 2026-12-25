@@ -4,7 +4,7 @@ const AudioMix=(()=>{
   const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
   const clamp=(v,f)=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):f;
   const state={music:clamp(read('berryMusicVolume',45),45),effects:clamp(read('berryEffectsVolume',85),85),mute:read('pokemonBerryMuted','0')==='1'};
-  const bgm=new Audio('assets/audio/ninja-theme.mp3');bgm.loop=true;bgm.preload='auto';bgm.playsInline=true;
+  const bgm=new Audio('assets/audio/ninja-theme.mp3?v=952');bgm.loop=true;bgm.preload='auto';bgm.playsInline=true;
   const panel=document.getElementById('audioSettings');
   const effects=new Map();let context=null,musicBus=null,effectsBus=null,unlocked=false,active=true,playPending=false;
   const api={state,bgm,get effectsBus(){return effectsBus},onchange:null};
