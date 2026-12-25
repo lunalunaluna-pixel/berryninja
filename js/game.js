@@ -39,14 +39,14 @@
     document.getElementById('pauseAudioBtn').addEventListener('click',openAudioSettings);
     AudioMix.onchange=()=>{muted=AudioMix.state.mute; if(muted)perfectCue9.pause()};
     AudioMix.refresh();
-    function playSliceSound(combo = 1) {
+    function playSliceSound(combo = 1,size=30) {
       const ac = ensureAudio();
       if (!ac) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      const baseFreq = Math.min(920, 420 + combo * 55);
-      osc.type = 'triangle';
+      const baseFreq = Math.min(920, (size>35?300:size<27?550:420) + combo * 55);
+      osc.type = combo>=6?'sine':'triangle';
       osc.frequency.setValueAtTime(baseFreq, now);
       osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.06);
       gain.gain.setValueAtTime(0.001, now);
@@ -146,24 +146,29 @@
 
     // 樹果設定（保留 15 種樹果與所有數值、大小、效果）
     const BERRY_TYPES = [
-      { id: 'cheri', name: '櫻子果', radius: 22, points: 30, juice: '#ff4d4f', combo: 1, heal: 0, flavor: [1.0, 0.0, 0.0, 0.0, 0.0] },
-      { id: 'leppa', name: '蘋野果', radius: 29, points: 18, juice: '#ff5c4d', combo: 1, heal: 0, pp: 1, flavor: [1.0, 0.0, 0.0, 0.0, 0.0] },
-      { id: 'rawst', name: '莓莓果', radius: 24, points: 25, juice: '#5cc8ff', combo: 1, heal: 0, flavor: [0.0, 0.0, 0.0, 1.0, 0.0] },
-      { id: 'chesto', name: '零餘果', radius: 27, points: 20, juice: '#6c7ae0', combo: 1, heal: 0, flavor: [0.0, 0.0, 0.0, 0.0, 1.0] },
-      { id: 'lum', name: '木子果', radius: 28, points: 20, juice: '#74c655', combo: 1, heal: 0, flavor: [0.8, 0.8, 0.8, 0.8, 0.0] },
-      { id: 'pecha', name: '桃桃果', radius: 30, points: 18, juice: '#ff9ebb', combo: 1, heal: 0, flavor: [0.0, 1.0, 0.0, 0.0, 0.0] },
-      { id: 'aspear', name: '利木果', radius: 30, points: 18, juice: '#d9d836', combo: 1, heal: 0, flavor: [0.0, 0.0, 1.0, 0.0, 0.0] },
-      { id: 'tamato', name: '莓榴果', radius: 32, points: 20, juice: '#b455d9', combo: 1, heal: 0, flavor: [1.0, 0.0, 0.8, 0.0, 0.0] },
-      { id: 'oran', name: '橙橙果', radius: 31, points: 15, juice: '#3b9eff', combo: 1, heal: 0, flavor: [0.8, 0.8, 0.8, 0.8, 0.8] },
-      { id: 'sitrus', name: '文柚果', radius: 40, points: 12, juice: '#f4d35e', combo: 1, heal: 1, flavor: [0.8, 0.8, 0.8, 0.8, 0.8] },
-      { id: 'pinap', name: '凰梨果', radius: 44, points: 10, juice: '#ffe066', combo: 1, heal: 0, flavor: [1.0, 0.0, 0.0, 0.0, 0.8] },
-      { id: 'durin', name: '金枕果', radius: 42, points: 14, juice: '#a8e05f', combo: 1, heal: 0, flavor: [0.0, 0.0, 0.0, 1.0, 0.9] },
-      { id: 'cornn', name: '玉黍果', radius: 29, points: 22, juice: '#b873d9', combo: 1, heal: 0, flavor: [0.0, 0.9, 0.0, 0.7, 0.0] },
-      { id: 'melon', name: '樂芭果', radius: 30, points: 18, juice: '#d8e86b', combo: 1, heal: 0, flavor: [0.8, 0.9, 0.0, 0.0, 0.0] },
-      { id: 'spikypur', name: '異奇果', radius: 25, points: 25, juice: '#8a6fe3', combo: 1, heal: 0, flavor: [0.0, 0.8, 0.9, 0.0, 0.0] },
-      { id: 'bicolor', name: '椰木果', radius: 42, points: 12, juice: '#a38bd9', combo: 1, heal: 0, flavor: [0.0, 0.0, 1.0, 0.8, 0.0] }
+      { id: 'cheri', name: '櫻子果', radius: 22, points: 30, juice: '#ff4d4f', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 0], weight: 1.973 },
+      { id: 'leppa', name: '蘋野果', radius: 29, points: 18, juice: '#ff5c4d', combo: 1, heal: 0, pp: 1, flavor: [1, 1, 0, 1, 1], weight: 1.1875 },
+      { id: 'rawst', name: '莓莓果', radius: 24, points: 25, juice: '#5cc8ff', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
+      { id: 'chesto', name: '零餘果', radius: 27, points: 20, juice: '#6c7ae0', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
+      { id: 'lum', name: '木子果', radius: 28, points: 20, juice: '#74c655', combo: 1, heal: 0, flavor: [1, 1, 1, 1, 0], weight: 1.547 },
+      { id: 'pecha', name: '桃桃果', radius: 30, points: 18, juice: '#ff9ebb', combo: 1, heal: 0, flavor: [0, 1, 0, 0, 0], weight: 1.436 },
+      { id: 'aspear', name: '利木果', radius: 30, points: 18, juice: '#d9d836', combo: 1, heal: 0, flavor: [0, 0, 0, 0, 1], weight: 0.777 },
+      { id: 'tamato', name: '莓榴果', radius: 32, points: 20, juice: '#b455d9', combo: 1, heal: 0, flavor: [0, 0.5, 0, 1, 0], weight: 0.803 },
+      { id: 'oran', name: '橙橙果', radius: 31, points: 15, juice: '#3b9eff', combo: 1, heal: 0, flavor: [1, 0, 1, 1, 1], weight: 0.887 },
+      { id: 'sitrus', name: '文柚果', radius: 40, points: 12, juice: '#f4d35e', combo: 1, heal: 1, flavor: [0, 1, 1, 1, 1], weight: 1.1875 },
+      { id: 'pinap', name: '凰梨果', radius: 44, points: 10, juice: '#ffe066', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 1], weight: 1.638 },
+      { id: 'durin', name: '金枕果', radius: 42, points: 14, juice: '#a8e05f', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0.3333333333333333], weight: 0.55 },
+      { id: 'cornn', name: '玉黍果', radius: 29, points: 22, juice: '#b873d9', combo: 1, heal: 0, flavor: [0, 0.5, 1, 0, 0], weight: 0.994 },
+      { id: 'melon', name: '樂芭果', radius: 30, points: 18, juice: '#d8e86b', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
+      { id: 'spikypur', name: '異奇果', radius: 25, points: 25, juice: '#8a6fe3', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
+      { id: 'bicolor', name: '椰木果', radius: 42, points: 12, juice: '#a38bd9', combo: 1, heal: 0, flavor: [0, 0.3333333333333333, 1, 0, 0], weight: 0.94 },
+      { id: 'payapa', name: '福祿果', radius: 30, points: 20, juice: '#bc568c', combo: 1, heal: 0, flavor: [0, 0.6666666666666666, 0, 0, 1], weight: 0.993 },
+      { id: 'yache', name: '番荔果', radius: 39, points: 14, juice: '#499cae', combo: 1, heal: 0, flavor: [0, 0, 0.6666666666666666, 0, 1], weight: 0.59 },
+      { id: 'wepear', name: '西梨果', radius: 24, points: 25, juice: '#60a65c', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 1], weight: 0.55 }
     ];
-
+    const totalBerryWeight=BERRY_TYPES.reduce((n,b)=>n+b.weight,0);
+    function weightedBerry(){let x=random95()*totalBerryWeight;for(const b of BERRY_TYPES){x-=b.weight;if(x<0)return b}return BERRY_TYPES.at(-1)}
+    function berryLabel(b){return ['辣','甜','澀','苦','酸'].filter((_,i)=>b.flavor[i]>0).join('・')}
     function suri(a,k,fruit){
  let g=a.getContext('2d'),n=a.width,im=g.getImageData(0,0,n,n),p=im.data,q=p.slice(),seed=83
  let ink=[18,35,44],cream=[255,227,160],pitch=fruit?31:58
@@ -334,6 +339,24 @@ function carving(c,id,r){
  cut('M-40 12C-35 -50 32 -53 40 9Q0 -2 -40 12Z','#666999','#323963');line('M-26 4Q-24 -22 -6 -31M-17 3Q-15 -20 -5 -26',P);break
  case 'lum':cut('M-3 -34C50 -43 53 30 1 39C-45 43 -50 -27 -3 -34Z','#aac349',G);line('M-5 -32Q9 -10 -9 36',D,3);leaf(-4,-31,.44,.55,D);gloss(-21,-17);crest(16,10,9);break
  case 'tamato':line('M-21 -20L-35 -40',I,11);line('M-21 -20L-35 -40',R,6);cut('M-11 -34C33 -49 58 16 19 34C-34 57 -64 -15 -11 -34Z','#e75831',A);gloss(-20,-15);p('M7 -9L17 -4L29 -9L30 2L42 12L31 18L27 30L13 24L1 28L1 16L-9 7L4 3Z',V);crest(16,10,13);break
+ case 'payapa':
+ c.rotate(-.22)
+ cut('M4 -39C22 -41 40 -10 35 15Q30 46 0 45Q-31 43 -35 18Q-39 -9 4 -39Z','#b94d83','#763453')
+ p('M0 -35Q-19 -17 -21 7Q-23 24 -12 32Q-7 4 0 -35Z','#e9aab0',null)
+ for(let j=0;j<4;j++)line('M'+(-12+j*6)+' 31q18 -16 19 -32','#f5c7ad',1.2)
+ line('M5 -37Q0 -47 14 -52',D,5);leaf(7,-38,-.8,.6,D);gloss(-17,-9);break
+ case 'yache':
+ c.rotate(.19)
+ cut('M-5 -40C19 -41 38 -19 39 9Q34 40 0 45Q-38 35 -40 7Q-43 -16 -5 -40Z','#55b3be','#286c89')
+ c.save();c.clip(new Path2D('M-5 -40C19 -41 38 -19 39 9Q34 40 0 45Q-38 35 -40 7Q-43 -16 -5 -40Z'))
+ for(let j=0;j<5;j++)for(let i=0;i<5;i++){let x=(i-2)*18+j%2*8,y=-29+j*16;p('M'+x+' '+(y-7)+'q10 -1 12 8q-5 11 -13 7q-10 -4 -8 -9Z',j%2?'#78c5c1':'#8bd1d0','#397e8d',1.1)}
+ c.restore();line('M-5 -40q-3 -9 4 -14',D,5);leaf(-4,-38,-.68,.6,D);gloss(-18,-13);break
+ case 'wepear':
+ c.rotate(-.35)
+ cut('M-5 -40Q9 -44 14 -24Q18 -9 30 4Q47 37 13 45Q-22 51 -35 26Q-45 8 -20 -12Q-8 -22 -5 -40Z','#84b34d','#3f7544')
+ p('M-16 -14Q-33 6 -24 25Q-15 40 -8 38Q-23 12 -16 -14Z','#d3e28a',null)
+ for(let i=0;i<7;i++)e(-20+i*6,15+Math.sin(i)*9,1.5,2,'#52783c',null)
+ line('M1 -40Q-7 -48 2 -54','#795136',6);leaf(1,-42,.05,.55,D);gloss(-22,5);break
  case 'sitrus':p('M-15 -32L1 -49L15 -31Z',G);cut('M-14 -34Q5 -45 17 -29L40 6Q46 38 3 40Q-43 41 -42 9Z','#ffcf4c','#d88926');gloss(-13,-17);for(let i=0;i<11;i++)e(Math.sin(i*2.4)*(14+i*1.5),i*4-16,2,2,'#af601e',null);break
 
  }
@@ -417,7 +440,7 @@ function drawBounsweetArt(c,r){drawBerryArt(c,'bounsweet',r)}
 
     function updateHud() {
       scoreDisplay.textContent = score;
-      bestDisplay.textContent =practice?'練習・不計紀錄':stage?'目標 '+goals[stage]: `最高分：${bestScore}`;
+      bestDisplay.textContent =daily?'今日最佳 '+(localStorage.getItem('bn95day'+dayKey)||0):stage===4?'配方・'+drinks[brewTarget][0]:practice?'練習・不計紀錄':stage?'目標 '+goals[stage]: `最高分：${bestScore}`;
       livesDisplay.setAttribute('aria-label',stage?names[stage]:'剩餘 '+lives+' 顆心')
       livesDisplay.innerHTML=stage?names[stage]:[0,1,2].map(i=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22C9 19 1 13 1 8A6.4 6.4 0 0 1 13 5A6.4 6.4 0 0 1 25 8C25 13 17 19 13 22Z" fill="${i<lives?'#d44932':'none'}" stroke="${i<lives?'#ffdfa0':'#8d9081'}" stroke-width="1.5"/>${i<lives?'<path d="M4 10Q3 5 9 5Q6 6 4 10" fill="#ffdf96"/>':''}</svg>`).join('');
       if (shurikenBtn) {
@@ -653,7 +676,7 @@ const legacyKeys=['pokemonBerryBest','trialBest8-1','trialBest8-2','trialBest8-3
 const perfectCue9=new Audio('assets/audio/precise-cut.mp3');perfectCue9.volume=.38; AudioMix.registerEffect(perfectCue9,.38);let lastCue9=-1000;
 function playPerfect9(){if(AudioMix.state.mute||AudioMix.state.effects===0||performance.now()-lastCue9<120)return;lastCue9=performance.now();perfectCue9.currentTime=0;perfectCue9.play().catch(()=>{})}
 let practice=false,perfect=0,errors=0,skillUses=0,phaseSeen=-1,runTime=0,stamps=[],cutBursts=[],trainingStage=0,recipeNames=[],fresh=0
-const flavorNames=['辣','甜','澀','苦','酸'],flavorIds=[0,5,6,2,3]
+const flavorNames=['辣','甜','澀','苦','酸'],flavorIds=[0,5,3,2,6]
 const drinks=[
  ['苦甜月露','#be7cbe','甜苦各占至少三成，其他味少',a=>a[1]>=.30&&a[3]>=.30&&a[0]+a[2]+a[4]<=.25],
  ['紅蓮烈飲','#cc4531','辣味至少六成',a=>a[0]>=.60],
@@ -669,9 +692,15 @@ const drinks=[
 ]
 const medals=[
  ['初斬','完成首次切果',()=>slicedCount>0],['十果','切果十顆',()=>slicedCount>=10],['百果','單局百顆',()=>slicedCount>=100],['三連','三連擊',()=>maxCombo>=3],['五連','五連擊',()=>maxCombo>=5],['十連','十連擊',()=>maxCombo>=10],['無傷','經典千分且未失手',()=>!stage&&score>=1000&&!errors],['千分','經典千分',()=>!stage&&score>=1000],['五千','經典五千分',()=>!stage&&score>=5000],['萬分','經典萬分',()=>!stage&&score>=10000],['居合','十次精準斬',()=>perfect>=10],['飛水','使用手裡劍',()=>skillUses>0],['純刀','經典兩千分且未使用手裡劍',()=>!stage&&score>=2000&&!skillUses],['長修','經典三分鐘',()=>!stage&&runTime>=180],['月露','完成第一關',()=>stage===1&&win()],['南海','完成第二關',()=>stage===2&&win()],['秋射','完成第三關',()=>stage===3&&win()],['月下無誤','第一關零失誤通關',()=>stage===1&&win()&&!mistakes],['凌風無誤','第二關零失誤通關',()=>stage===2&&win()&&!mistakes],['破影無誤','第三關零失誤通關',()=>stage===3&&win()&&!mistakes],['皆傳','取得 S 級',()=>rank9()==='S'],['珍釀','收藏五款飲品',()=>Object.keys(book.drinks).length>=5],['調飲師','收藏十款飲品',()=>Object.keys(book.drinks).length>=10],['三道皆傳','三關皆獲 S 級',()=>[1,2,3].every(i=>book.rank[i]==='S')]]
+medals.push(['酸梅之道','極品雪浪酸飲',()=>quality[7]===4],['五味皆傳','五款單味極品',()=>[1,4,6,7,8].every(i=>quality[i]===4)],['一閃','連續十次精斬',()=>longest>=10],['忍者的自尊','經典五千分不用手裡劍',()=>!stage&&score>=5000&&!skillUses],['壺中天地','十一款極品',()=>drinks.every((_,i)=>quality[i]===4)],['十九果物語','單局切開十九種樹果',()=>new Set(slicedBerries.map(b=>b.id)).size===19])
 function load9(){try{let a=JSON.parse(localStorage.getItem('berryNinjaV9')||'{}');return {drinks:a.drinks||{},medals:a.medals||{},rank:a.rank||{},runs:a.runs||0}}catch{return {drinks:{},medals:{},rank:{},runs:0}}}
-let book=load9(),currentDrink=null
+let book=load9(),currentDrink=null,brewTarget=0;
+const brewFinish=document.getElementById('brewFinish'),brewHint=document.getElementById('brewHint')
+function startBrew(i){brewTarget=i;practice=false;stage=4;archive.close();startGame()}
+function brewMatch(){if(slicedBerries.length<4)return false;let v=computeFlavorProfile().sums,t=v.reduce((a,b)=>a+b,0)||1;return drinks[brewTarget][3](v.map(x=>x/t))}
+brewFinish.onclick=()=>{if(stage===4&&running&&!paused&&slicedCount>=4)endGame()}
 function rank9(){
+ if(stage===4)return brewMatch()?'成':'未'
  if(stage){if(!win())return 'C';return mistakes===0&&loot>=needed[stage]+3?'S':mistakes<=1?'A':'B'}
  return score>=4500&&perfect>=12?'S':score>=2000?'A':score>=800?'B':'C'
 }
@@ -679,18 +708,20 @@ function getDrink(){
  if(slicedBerries.length<4)return null
  let sums=computeFlavorProfile().sums,total=sums.reduce((a,b)=>a+b,0)||1,a=sums.map(n=>n/total)
  if(stage===1&&win())return 0
+ if(stage===4&&brewMatch())return brewTarget
  let i=drinks.findIndex(d=>d[3](a))
  return i<0?null:i
 }
 function record9(){
  currentDrink=getDrink();fresh=0
- if(practice)return
+ if(practice||daily)return
+ if(stage===4&&brewMatch()){quality[brewTarget]=Math.max(quality[brewTarget]||0,grade95());localStorage.setItem('bn95cups',JSON.stringify(quality))}
  book.runs++
  if(currentDrink!==null){if(!book.drinks[currentDrink])fresh++;book.drinks[currentDrink]=(book.drinks[currentDrink]||0)+1}
- if(stage&&win()){
+ if(stage>0&&stage<4&&win()){
  let a='CBAS';if(a.indexOf(rank9())>a.indexOf(book.rank[stage]||'C'))book.rank[stage]=rank9()
  }
- medals.forEach((m,i)=>{if(!book.medals[i]&&m[2]()){book.medals[i]=1;fresh++}})
+ medals.forEach((m,i)=>{if(stage===4&&![21,22,24,25,28].includes(i))return;if(!book.medals[i]&&m[2]()){book.medals[i]=1;fresh++}})
  try{localStorage.setItem('berryNinjaV9',JSON.stringify(book))}catch{}
 }
 function printCup(c,i,w,h){
@@ -702,14 +733,16 @@ function printCup(c,i,w,h){
 }
 const archive=document.getElementById('archive')
 function openArchive(which='drinks'){
- archive.innerHTML='<header><b>修行卷物</b><button data-a="drinks">飲品</button><button data-a="medals">成就</button><button data-a="practice">練習</button><button data-a="close">返回</button></header><section></section>'
+ archive.innerHTML='<header><b>修行卷物</b><button data-a="drinks">飲品</button><button data-a="medals">成就</button><button data-a="brew">調飲</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>'
  archive.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='close'?archive.close():openArchive(b.dataset.a))
  let g=archive.querySelector('section')
- if(which==='drinks')drinks.forEach((d,i)=>{
+ extra95(which,g);if(which==='drinks')drinks.forEach((d,i)=>{
  let a=document.createElement('article'),known=book.drinks[i];a.innerHTML='<canvas width="180" height="110"></canvas><b>'+ (known?d[0]:'未入冊')+'</b><small>'+d[2]+'</small><em>'+ (known?'已調製 '+known+' 次':'尚未取得')+'</em>'
  printCup(a.querySelector('canvas').getContext('2d'),i,180,110);if(!known)a.querySelector('canvas').style.filter='grayscale(1) opacity(.55)';g.append(a)
  })
  if(which==='medals')medals.forEach((m,i)=>{let a=document.createElement('article');a.innerHTML='<span class="seal9">'+(book.medals[i]?'印':'未')+'</span><b>'+m[0]+'</b><small>'+m[1]+'</small>';g.append(a)})
+ if(which==='brew'){let tip=document.createElement('small');tip.style.gridColumn='1/-1';tip.textContent='自由選果，四果成飲。精配為上品，滿六果升特上，再有四次精斬成極品。';g.append(tip)}
+ if(which==='brew')drinks.forEach((d,i)=>{let a=document.createElement('button');a.innerHTML='<canvas width="180" height="110"></canvas><b>'+d[0]+'</b><small>'+d[2]+'</small><small>精配・'+fine95[i]+'</small><em>最佳・'+grades[quality[i]||0]+'</em>';printCup(a.querySelector('canvas').getContext('2d'),i,180,110);a.onclick=()=>startBrew(i);g.append(a)})
  if(which==='practice')[0,1,2,3].forEach(i=>{let a=document.createElement('button');a.innerHTML='<b>'+names[i]+'</b><small>'+ (i?notes[i]:'辨識樹果、練習飛水手裡劍')+'</small>';a.onclick=()=>{practice=true;stage=i;archive.close();startGame()};g.append(a)})
  if(!archive.open)archive.showModal()
  archive.scrollTop=0;archive.querySelector('[data-a="'+which+'"]').setAttribute('aria-pressed','true')
@@ -725,7 +758,10 @@ function cutArt(c,h){
  c.fillStyle=h.berry.juice;c.strokeStyle='#352c30';c.lineWidth=2
  c.beginPath();c.ellipse(0,0,r*.77,r*.86,0,0,7);c.fill();c.stroke()
  c.fillStyle='#fff0b5';c.beginPath();c.ellipse(0,0,r*.60,r*.69,0,0,7);c.fill()
- let n=3+BERRY_TYPES.indexOf(h.berry)%6
+ let idx=BERRY_TYPES.indexOf(h.berry),n=3+idx%6
+ c.strokeStyle='#994c30';c.lineWidth=1.3;c.fillStyle=idx%2?'#e6ac54':'#963840'
+ if(idx%3===0){c.beginPath();c.ellipse(0,0,r*.23,r*.31,idx*.3,0,7);c.fill()}
+ else for(let j=0;j<n;j++){c.rotate(6.283/n);c.beginPath();c.moveTo(0,0);c.lineTo(0,r*.64);c.stroke()}
  for(let i=0;i<n;i++){let a=i*6.283/n;c.save();c.rotate(a);c.fillStyle=h.berry.juice;c.beginPath();c.ellipse(0,r*.36,r*.08,r*.17,0,0,7);c.fill();c.restore()}
  c.restore()
 }
@@ -745,20 +781,20 @@ function sceneMotion(t){
  ctx.restore()
 }
 
-const names=['經典修行','脫殼忍者','熱帶龍','狙射樹梟'],goals=[0,400,960,1150]
-const notes=['','按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','只搶紫環果，蓄力漸短，末段雙箭。搶到二十三果，誤切四次失敗。']
+const names=['經典修行','脫殼忍者','熱帶龍','狙射樹梟','調飲修行'],goals=[0,400,840,1150,0]
+const notes=['','按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','只搶紫環果，蓄力漸短，末段雙箭。搶到二十三果，誤切五次失敗。','自由選果，不扣生命；切滿四果即可調製。']
 let mistakes=0,order=[],usedWave=-1
-const limits=[0,4,6,4],needed=[0,16,24,23]
+const limits=[0,4,6,5],needed=[0,16,24,23]
 function recipe(){
  let n=Math.floor(loot/4),pools=n===0?[[5,2,5,2],[2,5,2,5]]:n===1?[[0,5,0,5],[5,0,5,0]]:n===2?[[6,3,6,3],[3,6,3,6]]:[[5,3,2,6],[0,2,5,3],[5,2,6,3]]
  order=pools[Math.floor(Math.random()*pools.length)]
 }
 function progress(){
- if(!stage)return ''
+ if(!stage)return '';if(stage===4)return '已取 '+slicedCount+' 果・'+(brewMatch()?'配方完成':'自由選果')
  let value=stage===1?'調飲 '+Math.floor(loot/4)+'/4 杯':stage===2?'順風 '+loot+'/24':'搶果 '+loot+'/23'
  return value+'　失誤 '+mistakes+'/'+limits[stage]
 }
-function win(){return stage>0&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]}
+function win(){return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]}
 function ready(e){return e.y>=height*windTop()&&e.y<=height*windBottom()}
 function judge(e,dx,dy){
  let why=''
@@ -776,12 +812,17 @@ function judge(e,dx,dy){
  return false
  }
  loot++;usedWave=e.wave
- if(stage===1&&loot%4===0){recipe();addFloatText(e.x,e.y-36,'第 '+loot/4+' 杯','#ffe997',1)}
+ if(stage===1&&loot%4===0){if(loot===16)phase9("四杯圓滿");recipe();addFloatText(e.x,e.y-36,'第 '+loot/4+' 杯','#ffe997',1)}
  return true
 }
 function challenge(){
  wave++
  let ph=trialPhase()
+ if(stage===4){
+ const pure=flavorIds[(wave-1)%5],mix=[pure,Math.floor(Math.random()*BERRY_TYPES.length),Math.floor(Math.random()*BERRY_TYPES.length)];
+ for(let i=0;i<3;i++){let x=width*(.18+i*.32);toss(mix[(i+wave)%3],x,height+28,(width*.5-x)*.09,-height*1.23)}
+ return
+ }
  if(stage===2){
   let x=ax,y=ay+height*.085
   toss([0,2,5,6,3][wave%5],x,y,(width*.5-x)*(.22+ph*.06),ph===2?height*.16:0,true)
@@ -798,7 +839,7 @@ function challenge(){
  for(let i=0;i<3;i++){
   let x=width*(.17+i*.33+(Math.random()-.5)*.10)
   toss(stage===1?mix[i]:[0,2,5,6,3][(wave+i)%5],x,height+28,(width*.5-x)*.12,-height*(1.02+Math.random()*.075),stage===3&&slots.includes(i))
-  let e=entities.at(-1);e.wave=wave;e.limit=[1.31,1.14,1.03][ph];e.lock=ph===0?.30:ph===1?.38:.40
+  let e=entities.at(-1);e.wave=wave;e.limit=[1.31,1.20,1.13][ph];e.lock=ph===0?.30:ph===1?.35:.34
  }
 }
 function guidance(){
@@ -834,28 +875,33 @@ function toss(i,x,y,vx,vy,mark=false){
 function frame(dt){
  if(sceneKey!==[width,height,stage].join()){
  sceneKey=[width,height,stage].join();backdrop=document.createElement('canvas');backdrop.width=canvas.width;backdrop.height=canvas.height
- let c=backdrop.getContext('2d');c.scale(canvas.width/width,canvas.height/height);landscape(c,width,height,stage)
+ let c=backdrop.getContext('2d');c.scale(canvas.width/width,canvas.height/height);landscape(c,width,height,stage===4?0:stage)
  }
- ctx.drawImage(backdrop,0,0,width,height);sceneMotion(runTime)
+ ctx.drawImage(backdrop,0,0,width,height);if(!prefs.low)sceneMotion(runTime)
  if(stage===3){ctx.fillStyle='#22143030';ctx.fillRect(0,0,width,height)}
+ if(daily&&running){elapsed+=dt;meter.textContent=Math.ceil(45-elapsed)+' 秒・'+['精斬加分','連擊加倍','每果加分'][Number(dayKey.replaceAll('-',''))%3];if(elapsed>=45){entities=[];endGame()}return}
  if(!stage||!running)return
+ if(stage===4){elapsed+=dt;promptBar.textContent=drinks[brewTarget][0]+'・'+(brewMatch()?grades[grade95()]:'選擇所需口味');meter.dataset.phase='調飲';meter.textContent=Math.max(0,Math.ceil(45-elapsed))+' 秒　'+progress();let v=computeFlavorProfile().sums,total=v.reduce((a,b)=>a+b,0)||1;brewHint.textContent=(brewMatch()?'精配 '+fine95[brewTarget]:drinks[brewTarget][2])+'　｜　'+flavorNames.map((n,i)=>n+Math.round(100*v[i]/total)+'%').join('・');brewFinish.disabled=slicedCount<4;if(elapsed>=45){entities=[];endGame()}return}
  elapsed+=dt;let ph=trialPhase();if(ph!==phaseSeen){phaseSeen=ph;meter.dataset.phase=['初式','變式','奧義'][ph]}
  ax=width*(stage===2?.5+.36*Math.sin(elapsed*1.35):stage===1?.5:.89)
  ay=height*(stage===2?.31:stage===1?.25:.36)+Math.sin(elapsed*3)*8
  let r=Math.min(105,height*(stage===3?.193:.145))
  ctx.save();ctx.shadowColor='#ffe4bc';ctx.shadowOffsetX=1;ctx.shadowOffsetY=1;ctx.shadowBlur=0;poke(ctx,stage,ax,ay,r,elapsed,stage===2?Math.cos(elapsed*1.35)>0:stage===3);ctx.restore()
- guidance();meter.textContent=(win()?'達標　':'')+Math.max(0,Math.ceil(35-elapsed))+' 秒　'+progress()
+ ink95();guidance();meter.textContent=(win()?'達標　':'')+Math.max(0,Math.ceil(35-elapsed))+' 秒　'+progress()
  if(!practice&&elapsed>=35){entities=[];endGame()}else if(practice&&elapsed>=35){entities=[];elapsed=0;mistakes=0;phaseSeen=-1}
 }
 function markFruit(e,dt){
  e.age+=dt
+ if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#183242';ctx.fillRect(-33,-e.radius-22,66,17);ctx.fillStyle='#ffe6b1';ctx.font='12px Pen,serif';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
  if(stage===1&&e.age>1.33||stage===3&&e.age>1.33&&!e.shot)return true
  if(stage===3&&e.mark&&e.age>=e.limit){
+ if(!prefs.low){ctx.save();ctx.strokeStyle='#ebc0ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.restore()}
  e.shot=true;e.mark=false;e.vy=height*1.25;e.vx=-90;e.vrot=9;stolen++;spawnJuice(e.x,e.y,'#c29aff',12);addFloatText(e.x,e.y,'縫影！','#dfb6ff');return false
  }
  ctx.save();ctx.translate(e.x,e.y)
  if(stage===2){
  let ok=ready(e)
+ if(!ok&&e.y<height*windTop()){ctx.strokeStyle='#ffdfa0';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,height*windTop()-e.y);ctx.stroke();ctx.setLineDash([])}
  ctx.fillStyle=ok?'#ffdc57':'#172e43';ctx.fillRect(-24,e.radius+6,48,22)
  ctx.save();ctx.translate(0,e.radius+17);ctx.scale(e.wind,1);ctx.fillStyle=ok?'#362212':'#fff2c9';ctx.fill(new Path2D('M-17 -2H5V-8L18 0L5 8V2H-17Z'));ctx.restore()
  }
@@ -877,7 +923,8 @@ function markFruit(e,dt){
 
  document.querySelectorAll('.fn-ninja-img').forEach((a,i)=>poke(a.getContext('2d'),i?4:0,200,200,i?168:198))
  function startGame() {
- runTime=perfect=errors=skillUses=0;phaseSeen=-1;cutBursts=[];currentDrink=null;mistakes=0;usedWave=-1;loot=0;if(stage===1)recipe();promptBar.hidden=!stage;
+ streak=longest=freeze=0;level=-1;meter.textContent='';if(daily){dayKey=date95();seed95=Number(dayKey.replaceAll('-',''));meter.dataset.phase='每日'}
+ runTime=perfect=errors=skillUses=0;phaseSeen=-1;cutBursts=[];currentDrink=null;mistakes=0;usedWave=-1;loot=0;if(stage===1)recipe();promptBar.hidden=!stage;brewFinish.hidden=brewHint.hidden=stage!==4;brewFinish.disabled=true;
  elapsed=loot=stolen=wave=0;isPointerDown=false;lastTime=0;
  
       ensureAudio();
@@ -919,10 +966,10 @@ function markFruit(e,dt){
 
     function togglePause() {
       if (!running || gameOverPending) return;
-      paused = !paused;
+      paused = !paused;brewFinish.hidden=brewHint.hidden=stage!==4||paused;
       if (paused) {
         document.getElementById('pauseMode').textContent=(practice?'練習・':'')+names[stage]
-        document.getElementById('pauseScore').textContent = score+' 分　'+(stage?Math.ceil(35-elapsed)+' 秒': '最高連擊 '+maxCombo)
+        document.getElementById('pauseScore').textContent = score+' 分　'+(stage?Math.ceil((stage===4?45:35)-elapsed)+' 秒': '最高連擊 '+maxCombo)
         document.getElementById('pauseTip').textContent=stage?progress()+'\n'+notes[stage]:'點右側的飛水手裡劍可一次切開樹果。切開蘋野果可補充一次。'
         
         pauseOverlay.classList.remove('hidden');
@@ -934,7 +981,7 @@ function markFruit(e,dt){
       }
     }
 
-    function quitToTitle() {practice=false;document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;stage=0;meter.textContent='';
+    function quitToTitle() {daily=false;brewFinish.hidden=brewHint.hidden=true;practice=false;document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;stage=0;meter.textContent='';
       running = false;
       paused = false;
       gameOverPending = false;
@@ -967,7 +1014,7 @@ function markFruit(e,dt){
       startOverlay.classList.remove('hidden');
     }
 
-    function endGame() {if(!running)return;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
+    function endGame() {if(!running)return;brewFinish.hidden=brewHint.hidden=true;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
       running = false;
       paused = false;
       gameOverPending = false;
@@ -976,18 +1023,18 @@ function markFruit(e,dt){
       pauseOverlay.classList.add('hidden');
       coverTools.style.display = 'flex';
       meter.textContent='';
- const key='trialBest9-'+stage,previous=Number(localStorage.getItem(key)||0);
- const isNewBest = score > (stage?previous:bestScore);
- document.querySelector('#gameOverOverlay h2').textContent=stage?(win()?'修行成功':mistakes>=limits[stage]?'失誤過多':'時間到'):'修行結束';
- if(!practice&&stage&&win())localStorage.setItem('pass9-'+stage,'1')
- if(!practice&&stage&&isNewBest)localStorage.setItem(key,score)
+ const key=daily?'bn95day'+dayKey:'trialBest9-'+stage,previous=Number(localStorage.getItem(key)||0);
+ const isNewBest = stage!==4&&score > (stage||daily?previous:bestScore);if(daily&&isNewBest)localStorage.setItem(key,score);
+ document.querySelector('#gameOverOverlay h2').textContent=stage===4?(brewMatch()?grades[grade95()]+'・調飲成功':'調飲結束'):stage?(win()?'修行成功':mistakes>=limits[stage]?'失誤過多':'時間到'):'修行結束';
+ if(!practice&&stage>0&&stage<4&&win())localStorage.setItem('pass9-'+stage,'1')
+ if(!practice&&stage>0&&stage<4&&isNewBest)localStorage.setItem(key,score)
  
-      if (!practice&&!stage&&isNewBest) {
+      if (!daily&&!practice&&!stage&&isNewBest) {
         bestScore = score;
         localStorage.setItem('pokemonBerryBest', String(bestScore));
       }
       document.getElementById('rankSeal').textContent=practice?'練':rank9();document.getElementById('finalScore').textContent = score;
-      document.getElementById('finalBest').textContent = stage?'目標 '+goals[stage]+'　最佳 '+Math.max(previous,score): `最高分：${bestScore}`;
+      document.getElementById('finalBest').textContent = daily?'今日最佳 '+Math.max(previous,score):stage===4?'目標・'+drinks[brewTarget][0]:stage?'目標 '+goals[stage]+'　最佳 '+Math.max(previous,score): `最高分：${bestScore}`;
       document.getElementById('finalSliced').textContent = stage?progress(): `切開樹果：${slicedCount} 顆`;
       document.getElementById('finalMaxCombo').textContent = practice?'練習不計紀錄':`連擊 ${maxCombo}・精準 ${perfect}`+(fresh?'・新藏 '+fresh:'');
       document.getElementById('newBestBadge').style.display = !practice&&isNewBest ? 'inline-block' : 'none';
@@ -1004,13 +1051,13 @@ function markFruit(e,dt){
         for (let i = 0; i < 5; i++) sums[i] += f[i] || 0;
       }
       const maxVal = Math.max(...sums, 0);
-      const norm = maxVal > 0 ? sums.map(v => Math.max(0.12, v / maxVal)) : [0, 0, 0, 0, 0];
+      const norm = maxVal > 0 ? sums.map(v => v / maxVal) : [0, 0, 0, 0, 0];
       let dominantText = '尚無樹果紀錄';
       let dominantColor = '#d4b483';
       const palette = ['#ff6b4a', '#ff9ebb', '#74c655', '#9b72cf', '#ffd43b'];
       if (maxVal > 0) {
         const maxIdx = sums.indexOf(maxVal);
-        dominantText = `偏「${labels[maxIdx]}味」樹果汁`;
+        dominantText = sums.filter(v=>Math.abs(v-maxVal)<1e-8).length>1?'多味調和樹果汁':`偏「${labels[maxIdx]}味」樹果汁`;
         dominantColor = palette[maxIdx];
       }
       return { labels, sums, norm, dominantText, dominantColor, hasData: maxVal > 0 };
@@ -1154,11 +1201,11 @@ function markFruit(e,dt){
         ? slicedBerries[slicedBerries.length - 1].juice
         : '#d4b483';
       const label=document.getElementById('juiceLabel'),state=document.getElementById('brewState')
-      document.getElementById('course').textContent=practice?'練習・'+names[stage]:stage?'特別修行・'+names[stage]:'經典道場'
-      document.getElementById('flavorSummary').textContent=profile.hasData?'用料・'+new Set(slicedBerries.map(b=>b.id)).size+' 種樹果':'尚無風味'
+      document.getElementById('course').textContent=daily?'每日修行 '+dayKey:stage===4?'調飲道場':practice?'練習・'+names[stage]:stage?'特別修行・'+names[stage]:'經典道場'
+      document.getElementById('flavorSummary').innerHTML=profile.hasData?profile.labels.map((v,i)=>'<span>'+v+Math.round(profile.sums[i]/profile.sums.reduce((a,b)=>a+b,0)*100)+'%</span>').join(''):'尚無風味'
       label.textContent=currentDrink!==null?drinks[currentDrink][0]:stage===1&&win()?'苦甜月露':profile.hasData?profile.dominantText:'尚未切開樹果'
       const v=document.getElementById('vista'),vc=v.getContext('2d')
-      vc.save();vc.translate(-325,0);landscape(vc,1300,650,stage);vc.restore()
+      vc.save();vc.translate(-325,0);landscape(vc,1300,650,stage===4?0:stage);vc.restore()
       const started=performance.now()
       const sc = document.getElementById('shuckleCanvas');
       if (!sc) return;
@@ -1196,7 +1243,7 @@ function markFruit(e,dt){
         drawShuckleCharacter(c, 74, 114, 0.96, bob, neckTilt);
         if(isBrewing){for(let j=0;j<5;j++){let f=(t*2+j/5)%1;c.fillStyle=juiceColor;c.beginPath();c.ellipse(101+f*57,65+f*f*46,2.5,4,0,0,7);c.fill()}}
         if(profile.hasData)drawBerryJuiceCup(c, 166, 124, juiceColor, t * 0.45, t * 2.6, pourAlpha);
-        shuckleAnimId = requestAnimationFrame(anim);
+        if(profile.hasData&&!isBrewing)seal95(c);shuckleAnimId = requestAnimationFrame(anim);
       }
       anim();
     }
@@ -1251,20 +1298,20 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
     });
 
-    function spawnWave() {wave++;if(score>=1700&&wave%7===0)phase9('果雨');
-      const difficulty = Math.min(1, score / 450);
-      const count = (score>=1700&&wave%7===0?1:0)+2 + Math.floor(Math.random() * (2 + Math.round(difficulty * 2)));
+    function spawnWave() {wave++;let lv=tier();if(level!==lv){level=lv;phase9(['初傳','中傳','奧傳','皆傳','無雙'][lv])}if(lv>=2&&wave%7===0)phase9('果雨');
+      const difficulty = [.16,.5,.78,.94,1][lv];
+      const count = (lv>=2&&wave%7===0?1:0)+2 + Math.floor(random95() * (2 + Math.round(difficulty * 2)));
       for (let i = 0; i < count; i++) {
-        const hazardChance = applinBoostTimer > 0 ? 0.28 : (0.045 + difficulty * 0.025);
-        const isHazard = Math.random() < hazardChance;
-        const x = width * (0.14 + Math.random() * 0.72);
+        const hazardChance = !daily && applinBoostTimer > 0 ? 0.28 : (0.045 + difficulty * 0.025);
+        const isHazard = random95() < hazardChance;
+        const x = width * (0.14 + random95() * 0.72);
         const y = height + 50;
-        const vx = (width * 0.5 - x) * (0.34 + Math.random() * 0.36);
-        const vy = -(height * (1.12 + Math.random() * 0.24));
+        const vx = (width * 0.5 - x) * ((lv>=3&&wave%3===0?.14+i%2*.49:.34+random95()*.30));
+        const vy = -(height * (1.12 + random95() * .21 + (lv===4&&i%2?.055:0)));
         if (isHazard) {
-          const r = Math.random();
+          const r = random95();
           let kind = 'applin';
-          if (applinBoostTimer > 0) {
+          if (!daily && applinBoostTimer > 0) {
             // 甜竹竹 buff 期間（強化）：大幅提高啃果蟲出現率至 80%
             kind = r < 0.80 ? 'applin' : (r < 0.93 ? 'cherubi' : 'bounsweet');
           } else {
@@ -1273,17 +1320,17 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
           }
           entities.push({
             kind, x, y, vx, vy, radius: kind === 'cherubi' ? 33 : 31,
-            rot: (Math.random() - 0.5) * 0.5,
-            vrot: (Math.random() - 0.5) * 3,
-            wobble: Math.random() * Math.PI * 2,
+            rot: (random95() - 0.5) * 0.5,
+            vrot: (random95() - 0.5) * 3,
+            wobble: random95() * Math.PI * 2,
             sliced: false
           });
         } else {
-          const b = BERRY_TYPES[Math.floor(Math.random() * BERRY_TYPES.length)];
+          const b = weightedBerry();
           entities.push({
             kind: 'berry', berry: b, x, y, vx, vy, radius: b.radius,
-            rot: (Math.random() - 0.5) * 0.6,
-            vrot: (Math.random() - 0.5) * 3.5,
+            rot: (random95() - 0.5) * 0.6,
+            vrot: (random95() - 0.5) * 3.5,
             sliced: false
           });
         }
@@ -1294,7 +1341,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       rings.push({ x, y, r: 6, maxR, alpha: 0.95, lw: 3 });
     }
 
-    function spawnJuice(x, y, color, count = 16) {
+    function spawnJuice(x, y, color, count = 16) {if(prefs.low)count=3;
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = 90 + Math.random() * 250;
@@ -1320,11 +1367,11 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       return (cx - px) ** 2 + (cy - py) ** 2 <= r * r;
     }
 
-    function loseLife(x, y, message) {errors++;if(practice){showCombo(message);return}
+    function loseLife(x, y, message) {streak=0;errors++;if(practice){showCombo(message);return}
       if (gameOverPending) return;
       lives -= 1;
       shakeTime = 0.28;
-      flashAlpha = 0.45;
+      flashAlpha = prefs.dim?0:0.45;
       playHitSound();
       showCombo(message);
       spawnJuice(x, y, '#ff6b6b', 18);
@@ -1388,7 +1435,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
           });
         }
       }
-      if (!practice && !stage && score > bestScore) {
+      if (!daily && !practice && !stage && score > bestScore) {
         bestScore = score;
         localStorage.setItem('pokemonBerryBest', String(bestScore));
       }
@@ -1410,29 +1457,30 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         if (e.sliced||e.shot) continue;
         if (segCircleHit(x1, y1, x2, y2, e.x, e.y, e.radius * 1.18)) {
           e.sliced = true;
-          if(stage&&!judge(e,x2-x1,y2-y1)){if(!running)return;continue}
+          if(stage&&stage!==4&&!judge(e,x2-x1,y2-y1)){streak=0;if(!running)return;continue}
+          if(e.kind!=='berry')streak=0;
           if (e.kind === 'applin') {
             loseLife(e.x, e.y, '啃果蟲使用蟲撲！ -1 HP');
           } else if (e.kind === 'bounsweet') {
-            applinBoostTimer = 8.0;
+            applinBoostTimer = daily?0:6.0;
             sweetScentTimer = 2.6;
             shakeTime = 0.18;
             playHitSound();
-            showCombo('甜竹竹使用甜甜香氣！大量啃果蟲湧現 8 秒！');
+            showCombo(daily?'甜甜香氣・連擊中斷':'甜竹竹使用甜甜香氣！大量啃果蟲湧現 6 秒！');if(daily)comboCount=comboWindowTimer=0;
             spawnJuice(e.x, e.y, '#ff85b3', 24);
             addRing(e.x, e.y, 85);
             addRing(e.x, e.y, 145);
             addFloatText(e.x, e.y - 20, '🌸 甜甜香氣！', '#ff9ec4', 1.18);
           } else if (e.kind === 'cherubi') {
-            flashbangAlpha = 1.0;
-            sunnyTimer = 1.6;
+            flashbangAlpha = prefs.dim?0:1.0;
+            sunnyTimer = prefs.dim?0:1.6;
             playHitSound();
             showCombo('☀️ 櫻花寶使用大晴天！');
             spawnJuice(e.x, e.y, '#ffd4e5', 16);
             addFloatText(e.x, e.y - 20, '☀️ 使用大晴天！', '#fff3a1', 1.22);
           } else {
             const b = e.berry;
-            if(accurate(e,x1,y1,x2,y2)){perfect++;cutBursts.push({x:e.x,y:e.y,a:Math.atan2(y2-y1,x2-x1),t:0,c:b.juice});addFloatText(e.x,e.y-26,'精斬','#fff2b0',1.05);playPerfect9()}
+            const exact=accurate(e,x1,y1,x2,y2);if(!exact)streak=0;if(exact){longest=Math.max(longest,++streak);if(prefs.buzz)navigator.vibrate?.(12);if(!stage&&!daily&&!prefs.low)freeze=.021;perfect++;cutBursts.push({x:e.x,y:e.y,a:Math.atan2(y2-y1,x2-x1),t:0,c:['#ff6640','#ffb1cb','#b6d27c','#b9a0ed','#ffde61'][b.flavor.indexOf(Math.max(...b.flavor))]});addFloatText(e.x,e.y-26,'精斬','#fff2b0',1.05);playPerfect9()}
             slicedCount += 1;
             slicedBerries.push(b);
             if (comboWindowTimer <= 0) {
@@ -1442,7 +1490,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
             comboWindowTimer = 0.22;
             if (comboCount > maxCombo) maxCombo = comboCount;
             const comboBonus = comboCount >= 3 ? Math.min(20, comboCount * 2) : 0;
-            const gained = stage?[0,25,35,50][stage]:b.points + comboBonus;
+            const gained = stage&&stage!==4?[0,25,35,50][stage]:b.points + comboBonus + (!stage&&exact?2:0)+(daily?[exact?5:0,comboBonus,3][Number(dayKey.replaceAll("-",""))%3]:0);
             score += gained;
             bumpScore();
 
@@ -1458,10 +1506,10 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
                 showCombo('蘋野果 +1 PP！');
                 addFloatText(e.x, e.y - 26, '+1 PP', '#74d7ff', 1.2);
               } else {
-                playSliceSound(comboCount);
+                playSliceSound(comboCount,b.radius);
               }
             } else {
-              playSliceSound(comboCount);
+              playSliceSound(comboCount,b.radius);
               if (comboCount >= 3) {
                 showCombo(`${b.name} ${comboCount} 連擊！`);
               }
@@ -1478,7 +1526,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
                 side: dir, life: 1.2
               });
             }
-            if (!practice && !stage && score > bestScore) {
+            if (!daily && !practice && !stage && score > bestScore) {
               bestScore = score;
               localStorage.setItem('pokemonBerryBest', String(bestScore));
             }
@@ -1523,7 +1571,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
 
     function loop(ts) {
       if (!lastTime) lastTime = ts;
-      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      let dt = Math.min(0.05,(ts-lastTime)/1000);if(freeze>0){let stop=Math.min(dt,freeze);freeze-=stop;dt-=stop}
       lastTime = ts;
 
       ctx.clearRect(0, 0, width, height);
@@ -1597,7 +1645,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           if(stage)challenge();else spawnWave();
-          spawnTimer = stage?(stage===2?(elapsed>=25?.63:.93):stage===1?1.37:1.35):Math.max(score>=3000?.66:.78, 1.7 - score * 0.0022);
+          spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:1.35):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
         }
         if (comboTimer > 0) {
           comboTimer -= dt;
@@ -1888,6 +1936,7 @@ const fiber=document.createElement('canvas');fiber.id='fiber';fiber.width=1250;f
 let fc=fiber.getContext('2d'),grain=fc.createImageData(1250,680)
 for(let i=0;i<grain.data.length;i+=4){grain.data[i]=grain.data[i+1]=grain.data[i+2]=Math.random()*240+44;grain.data[i+3]=255}
 fc.putImageData(grain,0,0)
+document.querySelectorAll('#pageBerries [data-icon]').forEach(ic=>{let b=BERRY_TYPES.find(v=>v.id===ic.dataset.icon);if(b)ic.parentElement.querySelector('.berry-flavor').textContent=berryLabel(b)})
 resizeCanvas();renderCoverIcons();
 
     requestAnimationFrame(loop);

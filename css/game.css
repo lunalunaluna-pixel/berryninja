@@ -1067,3 +1067,20 @@ h1.title{font:400 min(5.2vw,10.7vh,65px)/1.12 Ink,Pen,serif!important;letter-spa
 #meter:empty{display:none}
 #pauseTip{text-align:center}
 #hud .hud-right button,#coverTools button.btn-pill{display:flex;align-items:center;justify-content:center}
+
+#brewFinish:not([hidden]){position:fixed;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;background:#a43520;color:#ffe9b5;border:3px double #f5d695;padding:8px 20px;box-shadow:0 2px 0 #172d38;font-size:clamp(13px,2vw,20px)}
+#brewFinish:disabled{opacity:.5}
+#brewFinish[hidden]{display:none!important}
+#archive header{flex-wrap:wrap}
+#archive section button canvas{pointer-events:none}
+
+#brewHint:not([hidden]){position:fixed;bottom:max(54px,calc(env(safe-area-inset-bottom) + 45px));left:50%;transform:translateX(-50%);z-index:8;max-width:94vw;white-space:nowrap;pointer-events:none;background:#183242e8;color:#ffe6b1;padding:3px 9px;border:1px solid #d5b27c;font:clamp(10px,1.65vw,15px) Pen,serif}
+#brewHint[hidden]{display:none!important}
+
+#brewFinish:not([hidden]){left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none;padding:6px 14px}
+#scroll #flavorSummary{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 7px;letter-spacing:0;font-size:clamp(9px,1.35vw,13px);line-height:1.25;padding:0 4px}
+#scroll #flavorSummary span{white-space:nowrap}
+@media(max-width:640px){#brewFinish:not([hidden]){right:6px;padding:6px 8px;font-size:11px}#brewHint:not([hidden]){font-size:10px;bottom:48px}#meter:not(:empty){font-size:11px;padding:5px 7px}}
+#archive header{gap:4px}#archive header button{padding:6px 8px}#archive button[aria-pressed=true]{background:#a63523;color:#fff0ba}
+#archive small,#archive em,.fn-rule-pill,#pauseTip,#finalBest,#meter,#scoreDisplay,.berry-tag{font-family:"Noto Serif TC","Songti TC",Pen,"Microsoft JhengHei",serif!important}
+@media(max-width:680px){#archive header b{display:none}#archive header button{padding:5px;font-size:13px;flex:1}#archive header{flex-wrap:nowrap}}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>寶可夢樹果忍者 · V9.3.2</title>
+  <title>寶可夢樹果忍者 · V9.5</title>
   
 
 
@@ -197,8 +197,8 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<link rel="stylesheet" href="./css/game.css?v=932">
-<link rel="stylesheet" href="./css/audio.css?v=932">
+<link rel="stylesheet" href="./css/game.css?v=950">
+<link rel="stylesheet" href="./css/audio.css?v=950">
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -242,7 +242,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <input id="effectsLevel" type="range" min="0" max="100" step="1" aria-label="遊戲音效音量">
 <button id="muteAll" type="button" aria-pressed="false">全部靜音</button>
 </dialog>
-<dialog id="archive"></dialog><div id="phase9"></div><dialog id="pick"></dialog><div id="orderBar"></div><div id="meter"></div><div id="comboBanner"></div>
+<dialog id="archive"></dialog><div id="phase9"></div><dialog id="pick"></dialog><div id="orderBar"></div><div id="meter"></div><div id="comboBanner"></div><div id="brewHint" hidden></div><button id="brewFinish" hidden>完成調飲</button>
 
   <!-- 飛水手裡劍技能按鈕 -->
   <button id="shurikenBtn" type="button" aria-label="飛水手裡劍">
@@ -387,6 +387,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <div class="berry-tag">中型・+18</div>
               <div class="berry-flavor">澀</div>
             </div>
+<div class="berry-item"><canvas data-icon="payapa"></canvas><div class="berry-name">福祿果</div><div class="berry-tag">中型・+20</div><div class="berry-flavor">酸・甜</div></div>
+<div class="berry-item"><canvas data-icon="yache"></canvas><div class="berry-name">番荔果</div><div class="berry-tag">大型・+14</div><div class="berry-flavor">酸・澀</div></div>
+<div class="berry-item"><canvas data-icon="wepear"></canvas><div class="berry-name">西梨果</div><div class="berry-tag">小型・+25</div><div class="berry-flavor">酸・苦</div></div>
           </div>
           <div id="pageHazards" class="dex-page hazard-grid">
             <div class="berry-item danger">
@@ -405,7 +408,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <canvas data-icon="bounsweet"></canvas>
               <div class="berry-name">甜竹竹 <span style="font-size:10px;color:#a81c1c;font-weight:800;">15%</span></div>
               <div class="berry-tag">甜甜香氣</div>
-              <div class="berry-flavor">強力招引啃果蟲 8 秒</div>
+              <div class="berry-flavor">強力招引啃果蟲 6 秒</div>
             </div>
           </div>
         </div>
@@ -469,7 +472,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </section>
   </div>
-  <script src="./js/audio.js?v=932"></script>
-<script src="./js/game.js?v=932"></script>
+  <script src="./js/audio.js?v=950"></script>
+<script src="./js/refine.js?v=950"></script><script src="./js/game.js?v=950"></script>
 </body>
 </html>
