@@ -700,16 +700,17 @@ function startBrew(i){brewTarget=i;practice=false;stage=4;archive.close();startG
 function brewMatch(){if(slicedBerries.length<4)return false;let v=computeFlavorProfile().sums,t=v.reduce((a,b)=>a+b,0)||1;return drinks[brewTarget][3](v.map(x=>x/t))}
 brewFinish.onclick=()=>{if(stage===4&&running&&!paused&&slicedCount>=4)endGame()}
 // Mastery is based on execution as well as score; original saved rankings are never downgraded.
-const sTrial=[0,23,36,31];
+const sTrial=[0,23,36,30];
 function precision952(){return slicedCount?Math.floor(100*perfect/slicedCount):0}
 function rank9(){
  if(stage===4)return brewMatch()?'成':'未'
- if(stage){if(!win())return 'C';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
+ if(stage){if(!win())return 'C';if(stage===3)return mistakes===0&&owlRate()>=90&&precision952()>=70?'S':mistakes<=1&&owlRate()>=80?'A':'B';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
  if(daily)return score>=3100&&precision952()>=45&&maxCombo>=5&&errors<=4?'S':score>=1400?'A':score>=650?'B':'C'
  return score>=8500&&precision952()>=35&&maxCombo>=6&&errors<=8?'S':score>=2000?'A':score>=800?'B':'C'
 }
 function rankTarget952(){
  if(stage===4||practice)return ''
+ if(stage===3)return 'S：零失誤・爭奪九成・精斬七成';
  if(stage)return 'S：零失誤・'+sTrial[stage]+' 果・精斬七成'
  return daily?'S：3100 分・精斬 45%・五連・失誤最多 4':'S：8500 分・精斬 35%・六連・失誤最多 8'
 }
@@ -762,7 +763,8 @@ function openArchive(which='medals'){
  archive.scrollTop=0;archive.querySelector('[data-a="'+(which==='brew'?'drinks':which)+'"]').setAttribute('aria-pressed','true')
 }
 let phaseTimer;function phase9(t){let b=document.getElementById('phase9');b.textContent=t;b.classList.add('on');clearTimeout(phaseTimer);phaseTimer=setTimeout(()=>b.classList.remove('on'),780)}
-function trialPhase(){return elapsed<11?0:elapsed<23?1:2}
+function trialPhase(){return stage===3?(elapsed<15?0:elapsed<30?1:2):(elapsed<11?0:elapsed<23?1:2)}
+function trialDuration(){return stage===3||stage===4?45:35}
 function windTop(){return [.48,.54,.60][trialPhase()]}
 function windBottom(){return [.82,.83,.81][trialPhase()]}
 function accurate(e,x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;if(l<4)return false;let u=((e.x-x1)*dx+(e.y-y1)*dy)/l;return u>=0&&u<=1&&Math.hypot(e.x-x1-u*dx,e.y-y1-u*dy)<e.radius*.32}
@@ -795,20 +797,22 @@ function sceneMotion(t){
  ctx.restore()
 }
 
-const names=['經典修行','脫殼忍者','熱帶龍','狙射樹梟','調飲修行'],goals=[0,400,840,1150,0]
-const notes=['','按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','只搶紫環果，蓄力漸短，末段雙箭。搶到二十三果，誤切五次失敗。','自由選果，不扣生命；切滿四果即可調製。']
+const names=['經典修行','脫殼忍者','熱帶龍','狙射樹梟','調飲修行'],goals=[0,400,840,1500,0]
+const notes=['','按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','自由選果，不扣生命；切滿四果即可調製。']
 let mistakes=0,order=[],usedWave=-1
-const limits=[0,4,6,5],needed=[0,16,24,23]
+const limits=[0,4,6,5],needed=[0,16,24,30]
+let owlOffered=0;
+function owlRate(){return owlOffered?Math.floor(100*loot/owlOffered):0}
 function recipe(){
  let n=Math.floor(loot/4),pools=n===0?[[5,2,5,2],[2,5,2,5]]:n===1?[[0,5,0,5],[5,0,5,0]]:n===2?[[6,3,6,3],[3,6,3,6]]:[[5,3,2,6],[0,2,5,3],[5,2,6,3]]
  order=pools[Math.floor(Math.random()*pools.length)]
 }
 function progress(){
  if(!stage)return '';if(stage===4)return '已取 '+slicedCount+' 果・'+(brewMatch()?'配方完成':'自由選果')
- let value=stage===1?'調飲 '+Math.floor(loot/4)+'/4 杯':stage===2?'順風 '+loot+'/24':'搶果 '+loot+'/23'
+ let value=stage===1?'調飲 '+Math.floor(loot/4)+'/4 杯':stage===2?'順風 '+loot+'/24':'搶果 '+loot+'/30・爭奪 '+owlRate()+'%'
  return value+'　失誤 '+mistakes+'/'+limits[stage]
 }
-function win(){return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]}
+function win(){return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]&&(stage!==3||owlRate()>=70)}
 function ready(e){return e.y>=height*windTop()&&e.y<=height*windBottom()}
 function judge(e,dx,dy){
  let why=''
@@ -818,7 +822,7 @@ function judge(e,dx,dy){
  }else if(stage===2){
  if(!ready(e))why=e.y<height*windTop()?'太早了':'太晚了'
  else if(e.wind*dx<=Math.abs(dy)*.65)why='逆風'
- }else if(!e.mark||e.age<(e.lock||.34))why='誤中誘餌'
+ }else if(e.owl!=='fall'||e.age<.10)why='尚未射落'
  if(why){
  mistakes++;comboCount=comboWindowTimer=0;playHitSound();spawnJuice(e.x,e.y,'#cf4639',10)
  addFloatText(e.x,e.y,why+' ×','#ffb397',1)
@@ -832,6 +836,7 @@ function judge(e,dx,dy){
 function challenge(){
  wave++
  let ph=trialPhase()
+ if(stage===3){owlWave(ph);return}
  if(stage===4){
  const pure=flavorIds[(wave-1)%5],mix=[pure,Math.floor(Math.random()*BERRY_TYPES.length),Math.floor(Math.random()*BERRY_TYPES.length)];
  for(let i=0;i<3;i++){let x=width*(.18+i*.32);toss(mix[(i+wave)%3],x,height+28,(width*.5-x)*.09,-height*1.23)}
@@ -843,7 +848,6 @@ function challenge(){
   entities.at(-1).wind=ph===0?(Math.cos(elapsed*1.35)>0?1:-1):ph===1?(wave%2?1:-1):(Math.random()<.5?1:-1)
   return
  }
- let slots=ph===2&&stage===3?[0,2]:[Math.floor(Math.random()*3)]
  let target=order[loot%4],mix=[target]
  if(stage===1){
   let choices=flavorIds.filter(n=>n!==target)
@@ -852,7 +856,7 @@ function challenge(){
  }
  for(let i=0;i<3;i++){
   let x=width*(.17+i*.33+(Math.random()-.5)*.10)
-  toss(stage===1?mix[i]:[0,2,5,6,3][(wave+i)%5],x,height+28,(width*.5-x)*.12,-height*(1.02+Math.random()*.075),stage===3&&slots.includes(i))
+  toss(mix[i],x,height+28,(width*.5-x)*.12,-height*(1.02+Math.random()*.075))
   let e=entities.at(-1);e.wave=wave;e.limit=[1.31,1.20,1.13][ph];e.lock=ph===0?.30:ph===1?.35:.34
  }
 }
@@ -865,17 +869,17 @@ function guidance(){
  for(let y of [windTop(),windBottom()]){ctx.fillStyle='#643804';ctx.fillRect(0,height*y-2,width,5);ctx.fillStyle='#ffdf69';ctx.fillRect(0,height*y-1,width,3)}
  ctx.restore()
  promptBar.textContent=elapsed>=25?'疾風・依箭頭滑切':'果心入金帶再順風切'
- }else promptBar.textContent='只搶紫環果　射落 '+stolen
+ }else promptBar.textContent='點果射落・滑斬取果'
 }
 
 const promptBar=document.getElementById("orderBar")
 const pick=document.getElementById('pick'),meter=document.getElementById('meter')
 function board(){
- pick.innerHTML='<strong>特 別 修 行　·　限時 35 秒</strong><div></div><button>返回道場</button>'
+ pick.innerHTML='<strong>特 別 修 行</strong><div></div><button>返回道場</button>'
  pick.lastChild.onclick=()=>pick.close()
  for(let i=1;i<4;i++){
  let a=document.createElement('button')
- a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+'</span><em>目標 '+goals[i]+' 分　'+(localStorage.getItem('pass9-'+i)?'已通關':localStorage.getItem('pass8-'+i)?'舊版通關':'挑戰')+(localStorage.getItem('trialBest8-'+i)?'　舊績 '+localStorage.getItem('trialBest8-'+i):'')+'</em><small class="trial-s-target">S：零失誤・'+sTrial[i]+' 果・精斬七成</small>'
+ a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+'</span><em>目標 '+goals[i]+' 分　'+(localStorage.getItem('pass9-'+i)?'已通關':localStorage.getItem('pass8-'+i)?'舊版通關':'挑戰')+(localStorage.getItem('trialBest8-'+i)?'　舊績 '+localStorage.getItem('trialBest8-'+i):'')+'　'+(i===3?45:35)+' 秒</em><small class="trial-s-target">'+(i===3?'S：零失誤・爭奪九成・精斬七成':'S：零失誤・'+sTrial[i]+' 果・精斬七成')+'</small>'
  let c=a.firstChild.getContext('2d');landscape(c,400,210,i);c.shadowColor="#ffeabc";c.shadowBlur=5;poke(c,i,200,103,85)
  a.onclick=()=>{practice=false;stage=i;pick.close();startGame()}
  pick.querySelector('div').append(a)
@@ -901,10 +905,57 @@ function frame(dt){
  ay=height*(stage===2?.31:stage===1?.25:.36)+Math.sin(elapsed*3)*8
  let r=Math.min(105,height*(stage===3?.193:.145))
  ctx.save();ctx.shadowColor='#ffe4bc';ctx.shadowOffsetX=1;ctx.shadowOffsetY=1;ctx.shadowBlur=0;poke(ctx,stage,ax,ay,r,elapsed,stage===2?Math.cos(elapsed*1.35)>0:stage===3);ctx.restore()
- ink95();guidance();meter.textContent=(win()?'達標　':'')+Math.max(0,Math.ceil(35-elapsed))+' 秒　'+progress()
- if(!practice&&elapsed>=35){entities=[];endGame()}else if(practice&&elapsed>=35){entities=[];elapsed=0;mistakes=0;phaseSeen=-1}
+ if(stage!==3)ink95();guidance();meter.textContent=(win()?'達標　':'')+Math.max(0,Math.ceil(trialDuration()-elapsed))+' 秒　'+progress()
+ if(!practice&&elapsed>=trialDuration()){entities=[];endGame()}else if(practice&&elapsed>=trialDuration()){entities=[];elapsed=0;mistakes=0;phaseSeen=-1;if(stage===3){loot=stolen=wave=owlOffered=score=perfect=slicedCount=maxCombo=0;slicedBerries=[];updateHud()}}
+}
+// Hanging fruit -> targeted shuriken tap -> separate swipe before the rival's arrow.
+function owlWave(ph){
+ if(elapsed>43.15)return;
+ const lanes=[.17,.40,.64];for(let i=lanes.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]]}
+ const count=ph===2?2:1;
+ for(let i=0;i<count+(ph>0&&wave%3===0?1:0);i++){
+  const fake=i>=count,x=width*lanes[i],y=height*(.31+(i%2)*.055);
+  toss(flavorIds[(wave+i)%5],x,y,0,0);
+  const e=entities.at(-1);
+  e.owl=fake?'fake':'hang';e.age=0;e.limit=fake?1.1:[1.5,1.0,.65][ph]+(i===1?.32:0);e.releaseWindow=[.95,.82,.73][ph];
+  e.radius=Math.min(e.radius,height*.092);e.anchorX=x;e.anchorY=y;e.vrot=0;e.rot=0;
+  if(!fake)owlOffered++;
+ }
+}
+function owlMistake(e,msg){
+ if(e.warned)return;
+ e.warned=true;mistakes++;comboCount=comboWindowTimer=streak=0;playHitSound();addFloatText(e.x,e.y,msg,'#ffb397',1);
+ if(!practice&&mistakes>=limits[3])endGame();
+}
+function owlTap(x,y){
+ const e=entities.filter(e=>!e.sliced&&(e.owl==='hang'||e.owl==='fake')&&Math.hypot(x-e.x,y-e.y)<=e.radius*1.2).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];
+ if(!e)return false;
+ if(e.owl==='fake'){e.sliced=true;owlMistake(e,'誘餌');return true}
+ e.owl='fall';e.age=0;e.limit=e.releaseWindow;e.vy=height*.21;e.vx=(width*.4-e.x)*.17;e.vrot=1.1;
+ skillUses++;playSliceSound(1,e.radius);addRing(e.x,e.y,e.radius*1.7);
+ return true;
+}
+function owlDraw(e,dt){
+ e.age+=dt;
+ if(e.age>=e.limit){if(e.owl!=='fake'){stolen++;addFloatText(e.x,e.y,'縫影！','#e3a6ff',.9);spawnJuice(e.x,e.y,'#c29aff',8)}return true}
+ ctx.save();
+ if(e.owl==='hang'||e.owl==='fake'){
+  ctx.strokeStyle='#5a4226';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(e.x,e.y-e.radius);ctx.lineTo(e.x,e.y-e.radius-20);ctx.lineTo(e.x+19,e.y-e.radius-27);ctx.stroke();
+ }
+ const fake=e.owl==='fake',fall=e.owl==='fall';
+ let color=fake?'#b9b1a2':fall?'#78e0df':'#e6a6f5';
+ ctx.strokeStyle='#29213a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+5,0,7);ctx.stroke();
+ ctx.strokeStyle=color;ctx.lineWidth=2.5;if(fake)ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(e.x,e.y,e.radius+5,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.age/e.limit));ctx.stroke();ctx.setLineDash([]);
+ if(!fake){
+  ctx.strokeStyle='#e6a6f5aa';ctx.lineWidth=1.4;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.setLineDash([]);
+  let u=.78+.22*(e.age/e.limit);ctx.save();ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);ctx.rotate(Math.atan2(e.y-ay,e.x-ax));ctx.fillStyle='#ffedcb';ctx.fill(new Path2D('M4 0L-10 -5L-7 -1L-26 -1L-26 1L-7 1L-10 5Z'));ctx.restore()
+ }
+ ctx.fillStyle=fake?'#55515a':fall?'#143f4d':'#43294b';ctx.fillRect(e.x-24,e.y+e.radius+8,48,17);
+ ctx.fillStyle='#ffebbf';ctx.font='12px Iansui,serif';ctx.textAlign='center';ctx.fillText(fake?'誘餌':fall?'滑斬':'點射',e.x,e.y+e.radius+21);ctx.restore();
+ return false;
 }
 function markFruit(e,dt){
+ if(stage===3)return owlDraw(e,dt);
  e.age+=dt
  if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#183242';ctx.fillRect(-33,-e.radius-22,66,17);ctx.fillStyle='#ffe6b1';ctx.font='12px Iansui,serif';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
  if(stage===1&&e.age>1.33||stage===3&&e.age>1.33&&!e.shot)return true
@@ -939,7 +990,7 @@ function markFruit(e,dt){
  function startGame() {
  streak=longest=freeze=0;level=-1;meter.textContent='';if(daily){dayKey=date95();seed95=Number(dayKey.replaceAll('-',''));meter.dataset.phase='每日'}
  runTime=perfect=errors=skillUses=0;phaseSeen=-1;cutBursts=[];currentDrink=null;mistakes=0;usedWave=-1;loot=0;if(stage===1)recipe();promptBar.hidden=!stage;brewFinish.hidden=brewHint.hidden=stage!==4;brewFinish.disabled=true;
- elapsed=loot=stolen=wave=0;isPointerDown=false;lastTime=0;
+ elapsed=loot=stolen=wave=owlOffered=0;isPointerDown=false;lastTime=0;
  
       ensureAudio();
       running = true;
@@ -983,7 +1034,7 @@ function markFruit(e,dt){
       paused = !paused;brewFinish.hidden=brewHint.hidden=stage!==4||paused;
       if (paused) {
         document.getElementById('pauseMode').textContent=(practice?'練習・':'')+names[stage]
-        document.getElementById('pauseScore').textContent = score+' 分　'+(stage?Math.ceil((stage===4?45:35)-elapsed)+' 秒': '最高連擊 '+maxCombo)
+        document.getElementById('pauseScore').textContent = score+' 分　'+(stage?Math.ceil(trialDuration()-elapsed)+' 秒': '最高連擊 '+maxCombo)
         document.getElementById('pauseTip').textContent=stage?progress()+'\n'+notes[stage]:'點右側的飛水手裡劍可一次切開樹果。切開蘋野果可補充一次。'
         
         pauseOverlay.classList.remove('hidden');
@@ -1028,7 +1079,7 @@ function markFruit(e,dt){
       startOverlay.classList.remove('hidden');
     }
 
-    function endGame() {if(!running)return;brewFinish.hidden=brewHint.hidden=true;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
+    function endGame() {if(!running)return;if(stage===3)entities=[];brewFinish.hidden=brewHint.hidden=true;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
       running = false;
       paused = false;
       gameOverPending = false;
@@ -1471,6 +1522,8 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       for (const e of entities) {
         if (e.sliced||e.shot) continue;
         if (segCircleHit(x1, y1, x2, y2, e.x, e.y, e.radius * 1.18)) {
+          if(stage===3&&e.owl!=='fall'){owlMistake(e,e.owl==='fake'?'誘餌':'先點射');if(e.owl==='fake')e.sliced=true;if(!running)return;continue}
+          if(stage===3&&e.age<.10)continue;
           e.sliced = true;
           if(stage&&stage!==4&&!judge(e,x2-x1,y2-y1)){streak=0;if(!running)return;continue}
           if(e.kind!=='berry')streak=0;
@@ -1487,10 +1540,10 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
             addRing(e.x, e.y, 145);
             addFloatText(e.x, e.y - 20, '🌸 甜甜香氣！', '#ff9ec4', 1.18);
           } else if (e.kind === 'cherubi') {
-            flashbangAlpha = prefs.dim?0:1.0;
-            sunnyTimer = prefs.dim?0:1.6;
+            flashbangAlpha = 0;
+            sunnyTimer = 6;
             playHitSound();
-            showCombo('☀️ 櫻花寶使用大晴天！');
+            showCombo('☀️ 大晴天・樹果加速 6 秒！');
             spawnJuice(e.x, e.y, '#ffd4e5', 16);
             addFloatText(e.x, e.y - 20, '☀️ 使用大晴天！', '#fff3a1', 1.22);
           } else {
@@ -1563,6 +1616,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
     canvas.addEventListener('pointerdown', e => {
       if (!running || paused) return;
       ensureAudio();
+      if(stage===3&&owlTap(e.clientX,e.clientY)){isPointerDown=false;slashPoints=[];return}
       isPointerDown = true;
       comboCount = 0;
       comboWindowTimer = 0;
@@ -1657,10 +1711,10 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
 
       if (running && !paused && !gameOverPending) {
-        spawnTimer -= dt;
+        spawnTimer -= dt*(sunnyTimer>0&&!stage&&!daily?1.15:1);
         if (spawnTimer <= 0) {
           if(stage)challenge();else spawnWave();
-          spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:1.35):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
+          spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:[1.38,1.30,1.40][trialPhase()]):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
         }
         if (comboTimer > 0) {
           comboTimer -= dt;
@@ -1672,15 +1726,25 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         }
       }
 
+      if(sunnyTimer>0&&running&&!stage){
+       ctx.save();const x=width*.82,y=height*.22,r=Math.min(28,height*.075);
+       ctx.globalAlpha=prefs.dim?.5:.78;ctx.fillStyle='#c54c31';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+       ctx.strokeStyle='#f5cc79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke();ctx.restore();
+       if(!paused)sunnyTimer=Math.max(0,sunnyTimer-dt);
+      }
+      const sunStatus=document.getElementById('sunStatus');sunStatus.hidden=!(running&&!stage&&sunnyTimer>0);if(!sunStatus.hidden)sunStatus.textContent='大晴天 '+Math.ceil(sunnyTimer)+' 秒';
       const gravity = height * 0.92;
 
       for (let i = entities.length - 1; i >= 0; i--) {
         const e = entities[i];
         if (e.sliced) { entities.splice(i, 1); continue; }
-        e.vy += gravity * simDt;
-        e.x += e.vx * simDt;
-        e.y += e.vy * simDt;
-        e.rot += e.vrot * simDt;
+        const fruitDt=simDt*(sunnyTimer>0&&!stage&&e.kind==='berry'?1.2:1);
+        if(stage!==3||e.owl==='fall'){
+         e.vy += gravity * fruitDt;
+         e.x += e.vx * fruitDt;
+         e.y += e.vy * fruitDt;
+         e.rot += e.vrot * fruitDt;
+        }
  if(markFruit(e,simDt)){entities.splice(i,1);continue}
 
         ctx.save();
@@ -1702,7 +1766,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
           drawCherubiArt(ctx, e.radius);
         } else {
           ctx.rotate(e.rot);
-          if(e.shot)ctx.globalAlpha=.45;ctx.shadowBlur=0;ctx.shadowOffsetY=0;drawBerryArt(ctx,e.berry.id,e.radius);
+          if(e.shot||e.owl==='fake')ctx.globalAlpha=.45;ctx.shadowBlur=0;ctx.shadowOffsetY=0;drawBerryArt(ctx,e.berry.id,e.radius);
         }
         ctx.restore();
 
@@ -1920,27 +1984,6 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         ctx.fillStyle = `rgba(255, 60, 60, ${flashAlpha})`;
         ctx.fillRect(0, 0, width, height);
         flashAlpha = Math.max(0, flashAlpha - dt * 1.6);
-      }
-
-      if (sunnyTimer > 0 && !paused) {
-        sunnyTimer = Math.max(0, sunnyTimer - dt);
-        const fade = sunnyTimer > 0.5 ? 1 : (sunnyTimer / 0.5);
-        ctx.fillStyle = `rgba(255, 255, 250, ${0.76 * fade})`;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      if (flashbangAlpha > 0 && !paused) {
-        const a = Math.min(1, flashbangAlpha);
-        const sunGrad = ctx.createRadialGradient(
-          width * 0.5, height * 0.18, 20,
-          width * 0.5, height * 0.35, Math.max(width, height) * 0.85
-        );
-        sunGrad.addColorStop(0, `rgba(255, 255, 240, ${Math.min(1, a * 1.1)})`);
-        sunGrad.addColorStop(0.45, `rgba(255, 242, 178, ${a * 0.95})`);
-        sunGrad.addColorStop(1, `rgba(255, 224, 130, ${a * 0.8})`);
-        ctx.fillStyle = sunGrad;
-        ctx.fillRect(0, 0, width, height);
-        flashbangAlpha = Math.max(0, flashbangAlpha - dt * 0.65);
       }
 
       requestAnimationFrame(loop);
