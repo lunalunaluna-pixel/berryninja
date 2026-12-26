@@ -20,7 +20,7 @@ html[lang=en] #pick em{font-size:clamp(9px,1.15vw,12px)}
 html[lang=en] #orderBar:not(:empty):not([hidden]){font-size:clamp(10px,1.5vw,17px);max-width:52vw;white-space:normal;text-align:center}
 html[lang=en] #brewHint:not([hidden]){white-space:normal;text-align:center;max-width:78vw;width:max-content}
 html[lang=en] #meter:not(:empty){font-size:clamp(10px,1.55vw,16px)}
-@font-face{font-family:Yuji;src:url('../assets/fonts/Yuji.woff?v=955') format('woff');font-display:swap}
+@font-face{font-family:Yuji;src:url('../assets/fonts/Yuji.woff?v=956') format('woff');font-display:swap}
 html[lang=ja] body,html[lang=ja] button,html[lang=ja] select,html[lang=ja] #pick button,html[lang=ja] #pick em,html[lang=ja] #meter,html[lang=ja] #orderBar,html[lang=ja] #archive *,html[lang=ja] .berry-name,html[lang=ja] .berry-tag,html[lang=ja] .stat-line,html[lang=ja] .fn-rule-pill,html[lang=ja] .berry-item,html[lang=ja] #scroll *,html[lang=ja] #pauseTip,html[lang=ja] #phase9,html[lang=ja] #brewHint{font-family:Yuji,Iansui,serif!important}
 html[lang=ja] h1.title{font-family:Yuji,Iansui,serif!important;font-size:clamp(22px,min(4.6vw,9.8vh),57px)!important}
 html[lang=ja] .fn-play-wrap .fn-rule-pill{font-size:clamp(9px,min(1.42vw,3.2vh),16px);white-space:normal}
@@ -50,3 +50,14 @@ html[lang=ja] #audioSettings strong,html[lang=ja] #audioSettings label,html[lang
 /* Fit abbreviated tastes inside even the narrowest berry card. */
 html[lang=en] #pageBerries .berry-flavor{max-width:100%;font-size:clamp(8px,1.15vw,13px);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.18}
 html[lang=en] #pageBerries .berry-tag{font-size:clamp(9px,1.23vw,14px);letter-spacing:0;white-space:normal;max-width:100%;line-height:1.2}
+#langPicker{background:#17384a;padding:8px;border:4px double #f6deb0;margin:auto;inset:0;width:200px}
+#langPicker::backdrop{background:#102735ad}
+#langPicker button{display:block;width:100%;color:#ffeaba;background:#17384a;border:1px solid #d1ad79;padding:8px;font:17px Iansui,Yuji,serif;cursor:pointer}
+#langPicker button[aria-checked=true]{background:#a53620}
+#archive header .langExtra,#pick strong .langExtra,#scroll header .langExtra,#pauseOverlay .langExtra{width:32px;height:32px;min-width:32px;padding:4px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:8px;cursor:pointer}
+.langExtra svg{width:20px;height:20px}
+.pause-card{position:relative}
+#pauseOverlay .langExtra{position:absolute;top:9px;right:12px}
+#scroll header{gap:.45em}
+#scroll header .langExtra{margin:0}
+@media(max-width:750px){#scroll header{font-size:.8em}#archive header .langExtra{flex:none;margin:0}#hud .hud-right{gap:5px;--sq:30px}#orderBar:not(:empty):not([hidden]){max-width:32vw;white-space:normal;text-align:center;left:36%;font-size:10px}}

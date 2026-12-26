@@ -4,7 +4,7 @@ const AudioMix=(()=>{
   const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
   const clamp=(v,f)=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):f;
   const state={music:clamp(read('berryMusicVolume',45),45),effects:clamp(read('berryEffectsVolume',85),85),mute:read('pokemonBerryMuted','0')==='1'};
-  const bgm=new Audio('assets/audio/ninja-theme.mp3?v=952');bgm.loop=true;bgm.preload='none';bgm.playsInline=true;
+  const bgm=new Audio('assets/audio/ninja-theme.mp3?v=952');bgm.loop=true;bgm.preload='auto';bgm.playsInline=true;
   const panel=document.getElementById('audioSettings');
   const effects=new Map();let context=null,musicBus=null,effectsBus=null,unlocked=false,active=true,playPending=false;
   const api={state,bgm,get effectsBus(){return effectsBus},onchange:null};
@@ -14,7 +14,7 @@ const AudioMix=(()=>{
     if(!context){const AC=window.AudioContext||window.webkitAudioContext;if(AC){try{
       context=new AC();musicBus=context.createGain();effectsBus=context.createGain();
       musicBus.connect(context.destination);effectsBus.connect(context.destination);
-      connectEffects();
+      context.createMediaElementSource(bgm).connect(musicBus);connectEffects();
     }catch{musicBus=null}}}
     // Must occur directly within a user gesture on mobile.
     if(context&&active&&!document.hidden)context.resume().catch(()=>{});
@@ -22,52 +22,15 @@ const AudioMix=(()=>{
   }
   function apply(){
     const gate=state.mute?0:1;
-    if(musicBus&&!fallback){bgm.volume=1;musicBus.gain.value=gate*state.music/100;}else bgm.volume=gate*state.music/100;
+    if(musicBus){bgm.volume=1;musicBus.gain.value=gate*state.music/100;}else bgm.volume=gate*state.music/100;
     if(effectsBus)effectsBus.gain.value=gate*state.effects/100;
     for(const [el,def] of effects)if(!def.node)el.volume=gate*def.level*state.effects/100;
   }
-  let source=null,fallback=false;
-  // Match both channels at one shared splice. Keep transients and avoid phase cancellation.
-  function joinLoop(buffer){
-    const rate=buffer.sampleRate,n=buffer.length,channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
-    if(n<rate)return buffer;
-    let best=-Infinity,k=0;
-    for(let m=Math.round(rate*.038);m<rate*.084;m+=2){
-      let ab=0,aa=0,bb=0;
-      for(const x of channels)for(let j=0;j<m;j+=6){
-        const u=x[n-m+j],v=x[j];ab+=u*v;aa+=u*u;bb+=v*v;
-      }
-      const score=2*ab/(aa+bb+1e-12);
-      if(score>best){best=score;k=m}
-    }
-    const out=context.createBuffer(channels.length,n-k,rate);
-    channels.forEach((x,c)=>{
-      const y=out.getChannelData(c);y.set(x.subarray(0,n-k));
-      for(let j=0;j<k;j++){
-        const u=j/(k-1),angle=1.57079632679*u*u*(3-2*u);
-        const a=Math.cos(angle),b=Math.sin(angle);
-        y[j]=(x[n-k+j]*a+x[j]*b)/Math.sqrt(1+2*a*b*Math.max(0,best));
-      }
-    });
-    return out;
-  }
-  async function play(){
-    if(!unlocked||!active||document.hidden||playPending||source)return;
+  function play(){
+    if(!unlocked||!active||document.hidden||playPending||!bgm.paused)return;
     playPending=true;
-    try{
-      if(!context||!musicBus||fallback)throw Error('media fallback');
-      const response=await fetch(bgm.src);
-      if(!response.ok)throw Error('audio unavailable');
-      const buffer=joinLoop(await context.decodeAudioData(await response.arrayBuffer()));
-      const node=context.createBufferSource();node.buffer=buffer;node.loop=true;
-      node.loopStart=0;node.loopEnd=buffer.duration;node.connect(musicBus);
-      node.start(0,Math.min(.1,buffer.duration/2));source=node;
-    }catch(error){
-      fallback=true;apply();
-      if(active&&!document.hidden&&bgm.paused)try{await bgm.play();if(!active||document.hidden)bgm.pause()}catch{}
-    }finally{playPending=false}
+    bgm.play().then(()=>{if(!active||document.hidden)bgm.pause()}).catch(()=>{}).finally(()=>{playPending=false});
   }
-  Object.defineProperty(api,'loopSource',{get:()=>source});
   function unlock(){if(document.hidden||!active)return;unlocked=true;activate();play();}
   function sleep(){active=false;bgm.pause();if(context&&context.state==='running')context.suspend().catch(()=>{});}
   function wake(){if(document.hidden)return;active=true;if(unlocked){activate();play();}}

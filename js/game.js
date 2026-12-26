@@ -419,7 +419,7 @@ function drawBounsweetArt(c,r){drawBerryArt(c,'bounsweet',r)}
     let slicedCount = 0;
     let maxCombo = 0;
     let slicedBerries = [];
-    let shuckleAnimId = null;
+    let shuckleAnimId = null,drawLastResult=null;
     let entities = [];
     let halves = [];
     let particles = [];
@@ -444,8 +444,8 @@ function drawBounsweetArt(c,r){drawBerryArt(c,'bounsweet',r)}
     function updateHud() {
       scoreDisplay.textContent = score;
       bestDisplay.textContent =daily?L('今日最佳 ','Today best: ','今日の最高 ')+(localStorage.getItem('bn95day'+dayKey)||0):stage===4?L('配方・','Recipe · ','レシピ・')+drinks[brewTarget][0]:practice?L('練習・不計紀錄','Practice · unranked','練習・記録対象外'):stage?L('目標 ','Goal: ','目標 ')+goals[stage]: L(`最高分：${bestScore}`,`Best: ${bestScore}`,`最高得点：${bestScore}`);
-      livesDisplay.setAttribute('aria-label',stage?names[stage]:L('剩餘 ','Lives: ','残り ')+lives+L(' 顆心',' lives',' ライフ'))
-      livesDisplay.innerHTML=stage?names[stage]:[0,1,2].map(i=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22C9 19 1 13 1 8A6.4 6.4 0 0 1 13 5A6.4 6.4 0 0 1 25 8C25 13 17 19 13 22Z" fill="${i<lives?'#d44932':'none'}" stroke="${i<lives?'#ffdfa0':'#8d9081'}" stroke-width="1.5"/>${i<lives?'<path d="M4 10Q3 5 9 5Q6 6 4 10" fill="#ffdf96"/>':''}</svg>`).join('');
+      livesDisplay.setAttribute('aria-label',stage&&stage!==3?names[stage]:L('剩餘 ','Lives: ','残り ')+lives+L(' 顆心',' lives',' ライフ'))
+      livesDisplay.innerHTML=stage&&stage!==3?names[stage]:[0,1,2].map(i=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22C9 19 1 13 1 8A6.4 6.4 0 0 1 13 5A6.4 6.4 0 0 1 25 8C25 13 17 19 13 22Z" fill="${i<lives?'#d44932':'none'}" stroke="${i<lives?'#ffdfa0':'#8d9081'}" stroke-width="1.5"/>${i<lives?'<path d="M4 10Q3 5 9 5Q6 6 4 10" fill="#ffdf96"/>':''}</svg>`).join('');
       if (shurikenBtn) {
         shurikenBtn.disabled = shurikenPP <= 0;
         const icons = shurikenBtn.querySelectorAll('.shuriken-icon');
@@ -707,13 +707,13 @@ const sTrial=[0,23,36,30];
 function precision952(){return slicedCount?Math.floor(100*perfect/slicedCount):0}
 function rank9(){
  if(stage===4)return brewMatch()?L('成','OK','成'):L('未','—','未')
- if(stage){if(!win())return 'C';if(stage===3)return mistakes===0&&owlRate()>=90&&precision952()>=70?'S':mistakes<=1&&owlRate()>=80?'A':'B';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
+ if(stage){if(!win())return 'C';if(stage===3)return mistakes===0&&precision952()>=70?'S':mistakes<=1?'A':'B';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
  if(daily)return score>=3100&&precision952()>=45&&maxCombo>=5&&errors<=4?'S':score>=1400?'A':score>=650?'B':'C'
  return score>=8500&&precision952()>=35&&maxCombo>=6&&errors<=8?'S':score>=2000?'A':score>=800?'B':'C'
 }
 function rankTarget952(){
  if(stage===4||practice)return ''
- if(stage===3)return L('S：零失誤・爭奪九成・精斬七成','S: 0 misses · 90% contests · 70% precise','S：ミス0・争奪90%・精密70%');
+ if(stage===3)return L('S：零失誤・精斬七成','S: 0 misses · 70% precise','S：ミス0・精密70%');
  if(stage)return L('S：零失誤・','S: 0 misses · ','S：ミス0・')+sTrial[stage]+L(' 果・精斬七成',' berries · 70% precise',' 個・精密70%')
  return daily?L('S：3100 分・精斬 45%・五連・失誤最多 4','S: 3100 pts · 45% precise · combo 5 · ≤4 misses','S：3100 点・精密45%・5連撃・ミス4以下'):L('S：8500 分・精斬 35%・六連・失誤最多 8','S: 8500 pts · 35% precise · combo 6 · ≤8 misses','S：8500 点・精密35%・6連撃・ミス8以下')
 }
@@ -745,9 +745,9 @@ function printCup(c,i,w,h){
  c.translate(89,58);drawBerryJuiceCup(c,0,0,d[1],0,0,0);c.restore()
 }
 const archive=document.getElementById('archive')
-function openArchive(which='medals'){
+function openArchive(which='medals'){archive.dataset.tab=which;
  archive.innerHTML=L('<header><b>修行卷物</b><button data-a="medals">成就</button><button data-a="drinks">飲品</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>','<header><b>Scrolls</b><button data-a="medals">Medals</button><button data-a="drinks">Drinks</button><button data-a="practice">Practice</button><button data-a="daily">Daily</button><button data-a="options">Settings</button><button data-a="close">Back</button></header><section></section>','<header><b>修行巻物</b><button data-a="medals">実績</button><button data-a="drinks">飲料</button><button data-a="practice">練習</button><button data-a="daily">日替わり</button><button data-a="options">設定</button><button data-a="close">戻る</button></header><section></section>')
- archive.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='close'?archive.close():openArchive(b.dataset.a))
+ addLang(archive.querySelector('header'));archive.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='close'?archive.close():openArchive(b.dataset.a))
  let g=archive.querySelector('section')
  if(which==='drinks'||which==='brew'){
   let tabs=document.createElement('nav');tabs.className='drink-tabs';tabs.setAttribute('aria-label',L('飲品','Drinks','飲料'));
@@ -801,7 +801,7 @@ function sceneMotion(t){
 }
 
 const names=[L('經典修行','Classic','通常修行'),L('脫殼忍者','Shedinja','ヌケニン'),L('熱帶龍','Tropius','トロピウス'),L('狙射樹梟','Decidueye','ジュナイパー'),L('調飲修行','Blending','調合修行')],goals=[0,400,840,1500,0]
-const notes=['',L('按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','Match the recipe: one berry per wave. Make four drinks of four berries each. Four mistakes end the trial.','上のレシピに従い、1波に1個。4個で1杯、4杯を調合。ミス4回で失敗。'),L('果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','Slice with the wind when the berry center enters the gold band. Wind shifts; berries dive at the end. 24 hits, fewer than 6 mistakes.','きのみの中心が金の帯に入ったら風向きに斬る。風向きと帯が変化し終盤は急降下。24個成功、ミス6回で失敗。'),L('點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','Tap berries to shoot them down, then swipe as they fall. Avoid decoys. Get 30 berries and win 70% of contests; 5 mistakes end the trial.','枝のきのみをタップして撃ち落とし、落下中に斬る。偽物を避け、30個・争奪率70%を達成。ミス5回で失敗。'),L('自由選果，不扣生命；切滿四果即可調製。','Choose freely; no life loss. Blend after 4 berries.','自由にきのみを選ぶ。ライフ減少なし、4個から調合可能。')]
+const notes=['',L('按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','Match the recipe: one berry per wave. Make four drinks of four berries each. Four mistakes end the trial.','上のレシピに従い、1波に1個。4個で1杯、4杯を調合。ミス4回で失敗。'),L('果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','Slice with the wind when the berry center enters the gold band. Wind shifts; berries dive at the end. 24 hits, fewer than 6 mistakes.','きのみの中心が金の帯に入ったら風向きに斬る。風向きと帯が変化し終盤は急降下。24個成功、ミス6回で失敗。'),L('直接滑切，搶在箭前！每次最多三箭，漏果或被射中每果扣一心。存活45秒並達1500分。','Swipe before the arrows hit. Up to 3 arrows per volley. Lose a heart per missed or shot Berry. Survive 45s with 1,500 points.','矢より先に斬ろう。最大3本同時。逃したり射抜かれたりしたきのみ1個につきライフ1減少。45秒生き残り1500点。'),L('自由選果，不扣生命；切滿四果即可調製。','Choose freely; no life loss. Blend after 4 berries.','自由にきのみを選ぶ。ライフ減少なし、4個から調合可能。')]
 let mistakes=0,order=[],usedWave=-1
 const limits=[0,4,6,5],needed=[0,16,24,30]
 let owlOffered=0;
@@ -810,12 +810,12 @@ function recipe(){
  let n=Math.floor(loot/4),pools=n===0?[[5,2,5,2],[2,5,2,5]]:n===1?[[0,5,0,5],[5,0,5,0]]:n===2?[[6,3,6,3],[3,6,3,6]]:[[5,3,2,6],[0,2,5,3],[5,2,6,3]]
  order=pools[Math.floor(Math.random()*pools.length)]
 }
-function progress(){
+function progress(){if(stage===3)return L("切果 ","Sliced ","斬った数 ")+slicedCount+L(" · 射落 "," · Shot "," · 射抜かれた数 ")+stolen;
  if(!stage)return '';if(stage===4)return L('已取 ','Collected: ','取得 ')+slicedCount+L(' 果・',' berries · ',' 個・')+(brewMatch()?L('配方完成','Recipe met','配合達成'):L('自由選果','Choose berries','自由選択'))
  let value=stage===1?L('調飲 ','Drinks: ','調合 ')+Math.floor(loot/4)+L('/4 杯','/4 cups','/4 杯'):stage===2?L('順風 ','Wind: ','順風 ')+loot+'/24':L('搶果 ','Berries: ','争奪 ')+loot+L('/30・爭奪 ','/30 · Win rate: ','/30・争奪率 ')+owlRate()+'%'
  return value+L('　失誤 ','  Misses: ','　ミス ')+mistakes+'/'+limits[stage]
 }
-function win(){return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]&&(stage!==3||owlRate()>=70)}
+function win(){if(stage===3)return elapsed>=45&&lives>0&&score>=goals[3];return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]&&(stage!==3||owlRate()>=70)}
 function ready(e){return e.y>=height*windTop()&&e.y<=height*windBottom()}
 function judge(e,dx,dy){
  let why=''
@@ -839,7 +839,6 @@ function judge(e,dx,dy){
 function challenge(){
  wave++
  let ph=trialPhase()
- if(stage===3){owlWave(ph);return}
  if(stage===4){
  const pure=flavorIds[(wave-1)%5],mix=[pure,Math.floor(Math.random()*BERRY_TYPES.length),Math.floor(Math.random()*BERRY_TYPES.length)];
  for(let i=0;i<3;i++){let x=width*(.18+i*.32);toss(mix[(i+wave)%3],x,height+28,(width*.5-x)*.09,-height*1.23)}
@@ -872,7 +871,7 @@ function guidance(){
  for(let y of [windTop(),windBottom()]){ctx.fillStyle='#643804';ctx.fillRect(0,height*y-2,width,5);ctx.fillStyle='#ffdf69';ctx.fillRect(0,height*y-1,width,3)}
  ctx.restore()
  promptBar.textContent=elapsed>=25?L('疾風・依箭頭滑切','Gale · follow arrow','疾風・矢印方向に斬る'):L('果心入金帶再順風切','Slice in gold band with wind','金帯に入ったら風向きに斬る')
- }else promptBar.textContent=L('點果射落・滑斬取果','Tap to shoot, swipe to slice','タップで落とし、スワイプで斬る')
+ }else promptBar.textContent=L('箭前切果','Slice before impact','矢より先に斬る')
 }
 
 const promptBar=document.getElementById("orderBar")
@@ -882,12 +881,12 @@ function board(){
  pick.lastChild.onclick=()=>pick.close()
  for(let i=1;i<4;i++){
  let a=document.createElement('button')
- a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+L('</span><em>目標 ','</span><em>Goal: ','</span><em>目標 ')+goals[i]+L(' 分　',' pts  ',' 点　')+(localStorage.getItem('pass9-'+i)?L('已通關','Cleared','クリア済み'):localStorage.getItem('pass8-'+i)?L('舊版通關','Cleared (old)','旧版クリア'):L('挑戰','Trial','挑戦'))+(localStorage.getItem('trialBest8-'+i)?L('　舊績 ','  Old best: ','　旧記録 ')+localStorage.getItem('trialBest8-'+i):'')+L('　',' · ','　')+(i===3?45:35)+L(' 秒</em><small class="trial-s-target">',' s</em><small class="trial-s-target">',' 秒</em><small class="trial-s-target">')+(i===3?L('S：零失誤・爭奪九成・精斬七成','S: 0 misses · 90% contests · 70% precise','S：ミス0・争奪90%・精密70%'):L('S：零失誤・','S: 0 misses · ','S：ミス0・')+sTrial[i]+L(' 果・精斬七成',' berries · 70% precise',' 個・精密70%'))+'</small>'
+ a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+L('</span><em>目標 ','</span><em>Goal: ','</span><em>目標 ')+goals[i]+L(' 分　',' pts  ',' 点　')+(localStorage.getItem('pass9-'+i)?L('已通關','Cleared','クリア済み'):localStorage.getItem('pass8-'+i)?L('舊版通關','Cleared (old)','旧版クリア'):L('挑戰','Trial','挑戦'))+(localStorage.getItem('trialBest8-'+i)?L('　舊績 ','  Old best: ','　旧記録 ')+localStorage.getItem('trialBest8-'+i):'')+L('　',' · ','　')+(i===3?45:35)+L(' 秒</em><small class="trial-s-target">',' s</em><small class="trial-s-target">',' 秒</em><small class="trial-s-target">')+(i===3?L('S：零失誤・精斬七成','S: 0 misses · 70% precise','S：ミス0・精密70%'):L('S：零失誤・','S: 0 misses · ','S：ミス0・')+sTrial[i]+L(' 果・精斬七成',' berries · 70% precise',' 個・精密70%'))+'</small>'
  let c=a.firstChild.getContext('2d');landscape(c,400,210,i);c.shadowColor="#ffeabc";c.shadowBlur=5;poke(c,i,200,103,85)
  a.onclick=()=>{practice=false;stage=i;pick.close();startGame()}
  pick.querySelector('div').append(a)
  }
- pick.showModal()
+ addLang(pick.firstChild);if(!pick.open)pick.showModal()
 }
 function toss(i,x,y,vx,vy,mark=false){
  let b=BERRY_TYPES[i]
@@ -911,55 +910,25 @@ function frame(dt){
  if(stage!==3)ink95();guidance();meter.textContent=(win()?L('達標　','Goal met · ','達成　'):'')+Math.max(0,Math.ceil(trialDuration()-elapsed))+L(' 秒　',' s  ',' 秒　')+progress()
  if(!practice&&elapsed>=trialDuration()){entities=[];endGame()}else if(practice&&elapsed>=trialDuration()){entities=[];elapsed=0;mistakes=0;phaseSeen=-1;if(stage===3){loot=stolen=wave=owlOffered=score=perfect=slicedCount=maxCombo=0;slicedBerries=[];updateHud()}}
 }
-// Hanging fruit -> targeted shuriken tap -> separate swipe before the rival's arrow.
-function owlWave(ph){
- if(elapsed>43.15)return;
- const lanes=[.17,.40,.64];for(let i=lanes.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]]}
- const count=ph===2?2:1;
- for(let i=0;i<count+(ph>0&&wave%3===0?1:0);i++){
-  const fake=i>=count,x=width*lanes[i],y=height*(.31+(i%2)*.055);
-  toss(flavorIds[(wave+i)%5],x,y,0,0);
-  const e=entities.at(-1);
-  e.owl=fake?'fake':'hang';e.age=0;e.limit=fake?1.1:[1.5,1.0,.65][ph]+(i===1?.32:0);e.releaseWindow=[.95,.82,.73][ph];
-  e.radius=Math.min(e.radius,height*.092);e.anchorX=x;e.anchorY=y;e.vrot=0;e.rot=0;
-  if(!fake)owlOffered++;
+function arrowTrial(e,dt){
+ if(e.bow==null||!running||gameOverPending)return false;
+ e.bow+=dt;
+ const lead=[1.33,1.15,.98][trialPhase()], flight=.34;
+ if(e.bow<.31)return false;
+ if(e.bow>=lead){
+   e.sliced=true;stolen++;spawnJuice(e.x,e.y,e.berry.juice,12);
+   loseLife(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'));return true
  }
-}
-function owlMistake(e,msg){
- if(e.warned)return;
- e.warned=true;mistakes++;comboCount=comboWindowTimer=streak=0;playHitSound();addFloatText(e.x,e.y,msg,'#ffb397',1);
- if(!practice&&mistakes>=limits[3])endGame();
-}
-function owlTap(x,y){
- const e=entities.filter(e=>!e.sliced&&(e.owl==='hang'||e.owl==='fake')&&Math.hypot(x-e.x,y-e.y)<=e.radius*1.2).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];
- if(!e)return false;
- aimedShuriken.push({x0:width*.10,y0:height*.88,target:e,x:e.x,y:e.y,t:0,travel:.14,rot:0});
- if(e.owl==='fake'){e.sliced=true;owlMistake(e,L('誘餌','Decoy','おとり'));return true}
- e.owl='fall';e.age=0;e.limit=e.releaseWindow;e.vy=height*.21;e.vx=(width*.4-e.x)*.17;e.vrot=1.1;
- skillUses++;playSliceSound(1,e.radius);
- return true;
-}
-function owlDraw(e,dt){
- e.age+=dt;
- if(e.age>=e.limit){if(e.owl!=='fake'){stolen++;addFloatText(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'),'#e3a6ff',.9);spawnJuice(e.x,e.y,'#c29aff',8)}return true}
- ctx.save();
- if(e.owl==='hang'||e.owl==='fake'){
-  ctx.strokeStyle='#5a4226';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(e.x,e.y-e.radius);ctx.lineTo(e.x,e.y-e.radius-20);ctx.lineTo(e.x+19,e.y-e.radius-27);ctx.stroke();
- }
- const fake=e.owl==='fake',fall=e.owl==='fall';
- let color=fake?'#b9b1a2':fall?'#78e0df':'#e6a6f5';
- ctx.strokeStyle='#29213a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+5,0,7);ctx.stroke();
- ctx.strokeStyle=color;ctx.lineWidth=2.5;if(fake)ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(e.x,e.y,e.radius+5,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.age/e.limit));ctx.stroke();ctx.setLineDash([]);
- if(!fake){
-  ctx.strokeStyle='#e6a6f5aa';ctx.lineWidth=1.4;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.setLineDash([]);
-  let u=.78+.22*(e.age/e.limit);ctx.save();ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);ctx.rotate(Math.atan2(e.y-ay,e.x-ax));ctx.fillStyle='#ffedcb';ctx.fill(new Path2D('M4 0L-10 -5L-7 -1L-26 -1L-26 1L-7 1L-10 5Z'));ctx.restore()
- }
- ctx.fillStyle=fake?'#55515a':fall?'#143f4d':'#43294b';ctx.fillRect(e.x-24,e.y+e.radius+8,48,17);
- ctx.fillStyle='#ffebbf';ctx.font=L('12px Iansui,serif','12px Iansui,serif','12px Yuji,Iansui,serif');ctx.textAlign='center';ctx.fillText(fake?L('誘餌','Decoy','おとり'):fall?L('滑斬','Swipe','斬る'):L('點射','Tap','撃つ'),e.x,e.y+e.radius+21);ctx.restore();
- return false;
+ ctx.save();ctx.strokeStyle='#ffedbf';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+6,0,7);ctx.stroke();
+ ctx.strokeStyle='#aa2133';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+6,-Math.PI/2,-Math.PI/2+6.283*(lead-e.bow)/(lead-.31));ctx.stroke();
+ const u=Math.max(0,1-(lead-e.bow)/flight);
+ ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.strokeStyle='#ffe7ccad';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.setLineDash([]);
+ ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);ctx.rotate(Math.atan2(e.y-ay,e.x-ax));
+ ctx.fillStyle='#f7dba4';ctx.strokeStyle='#321936';ctx.lineWidth=2;
+ const arrow=new Path2D('M0 0L-15 -7L-11 -2H-38L-49 -7L-45 0L-49 7L-38 2H-11L-15 7Z');ctx.fill(arrow);ctx.stroke(arrow);ctx.restore();return false
 }
 function markFruit(e,dt){
- if(stage===3)return owlDraw(e,dt);
+ if(stage===3)return arrowTrial(e,dt);
  e.age+=dt
  if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.font=L('12px Iansui,serif','12px Iansui,serif','12px Yuji,Iansui,serif');let labelWidth=Math.max(66,ctx.measureText(berryLabel(e.berry)).width+12);ctx.fillStyle='#183242';ctx.fillRect(-labelWidth/2,-e.radius-22,labelWidth,17);ctx.fillStyle='#ffe6b1';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
  if(stage===1&&e.age>1.33||stage===3&&e.age>1.33&&!e.shot)return true
@@ -1028,7 +997,7 @@ function markFruit(e,dt){
       shurikenPP = MAX_SHURIKEN_PP;
       shurikenEffects = []; aimedShuriken = [];
       hud.style.display = 'flex';
-      shurikenBtn.style.display=stage?'none':'inline-flex';
+      shurikenBtn.style.display=stage&&stage!==3?'none':'inline-flex';
       comboBanner.style.opacity = '0';
       updateHud();
     }
@@ -1094,7 +1063,7 @@ function markFruit(e,dt){
       meter.textContent='';
  const key=daily?'bn95day'+dayKey:'trialBest9-'+stage,previous=Number(localStorage.getItem(key)||0);
  const isNewBest = stage!==4&&score > (stage||daily?previous:bestScore);if(daily&&isNewBest)localStorage.setItem(key,score);
- document.querySelector('#gameOverOverlay h2').textContent=stage===4?(brewMatch()?grades[grade95()]+L('・調飲成功',' · Blend complete','・調合成功'):L('調飲結束','Blending ended','調合終了')):stage?(win()?L('修行成功','Trial cleared','修行成功'):mistakes>=limits[stage]?L('失誤過多','Too many mistakes','ミス超過'):L('時間到','Time up','時間切れ')):L('修行結束','Training complete','修行終了');
+
  if(!practice&&stage>0&&stage<4&&win())localStorage.setItem('pass9-'+stage,'1')
  if(!practice&&stage>0&&stage<4&&isNewBest)localStorage.setItem(key,score)
  
@@ -1102,6 +1071,8 @@ function markFruit(e,dt){
         bestScore = score;
         localStorage.setItem('pokemonBerryBest', String(bestScore));
       }
+      drawLastResult=()=>{if(shuckleAnimId)cancelAnimationFrame(shuckleAnimId);
+ document.querySelector('#gameOverOverlay h2').textContent=stage===4?(brewMatch()?grades[grade95()]+L('・調飲成功',' · Blend complete','・調合成功'):L('調飲結束','Blending ended','調合終了')):stage?(win()?L('修行成功','Trial cleared','修行成功'):(stage===3?lives<=0:mistakes>=limits[stage])?L('失誤過多','Too many mistakes','ミス超過'):L('時間到','Time up','時間切れ')):L('修行結束','Training complete','修行終了');
       document.getElementById('rankSeal').textContent=practice?L('練','P','練'):rank9();document.getElementById('finalScore').textContent = score;
       document.getElementById('finalBest').textContent = daily?L('今日最佳 ','Today best: ','今日の最高 ')+Math.max(previous,score):stage===4?L('目標・','Goal · ','目標・')+drinks[brewTarget][0]:stage?L('目標 ','Goal: ','目標 ')+goals[stage]+L('　最佳 ','  Best: ','　最高 ')+Math.max(previous,score): L(`最高分：${bestScore}`,`Best: ${bestScore}`,`最高得点：${bestScore}`);
       document.getElementById('finalSliced').textContent = stage?progress(): L(`切開樹果：${slicedCount} 顆`,`Berries sliced: ${slicedCount} berries`,`斬ったきのみ：${slicedCount} 個`);
@@ -1109,7 +1080,7 @@ function markFruit(e,dt){
       const rankTarget=document.getElementById('rankTarget952');rankTarget.textContent=rankTarget952();rankTarget.hidden=!rankTarget.textContent;
       document.getElementById('newBestBadge').style.display = !practice&&isNewBest ? 'inline-block' : 'none';
       gameOverOverlay.classList.remove('hidden');
-      renderJuiceResult();
+      renderJuiceResult();};drawLastResult();
     }
 
     function computeFlavorProfile() {
@@ -1437,7 +1408,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       return (cx - px) ** 2 + (cy - py) ** 2 <= r * r;
     }
 
-    function loseLife(x, y, message) {streak=0;errors++;if(practice){showCombo(message);return}
+    function loseLife(x, y, message) {streak=0;errors++;if(stage===3)mistakes++;if(practice){showCombo(message);return}
       if (gameOverPending) return;
       lives -= 1;
       shakeTime = 0.28;
@@ -1453,7 +1424,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
     }
 
-    function activateWaterShuriken() {if(stage)return;
+    function activateWaterShuriken() {if(stage&&stage!==3)return;
       if (!running || paused || gameOverPending || shurikenPP <= 0) return;
       ensureAudio();
       skillUses++;shurikenPP -= 1;
@@ -1526,10 +1497,8 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       for (const e of entities) {
         if (e.sliced||e.shot) continue;
         if (segCircleHit(x1, y1, x2, y2, e.x, e.y, e.radius * 1.18)) {
-          if(stage===3&&e.owl!=='fall'){owlMistake(e,e.owl==='fake'?L('誘餌','Decoy','おとり'):L('先點射','Tap first','先に撃つ'));if(e.owl==='fake')e.sliced=true;if(!running)return;continue}
-          if(stage===3&&e.age<.10)continue;
           e.sliced = true;
-          if(stage&&stage!==4&&!judge(e,x2-x1,y2-y1)){streak=0;if(!running)return;continue}
+          if(stage&&stage!==3&&stage!==4&&!judge(e,x2-x1,y2-y1)){streak=0;if(!running)return;continue}
           if(e.kind!=='berry')streak=0;
           if (e.kind === 'applin') {
             loseLife(e.x, e.y, L('啃果蟲使用蟲撲！ -1 HP','Applin used Pounce! -1 HP','カジッチュのとびつく！ -1 HP'));
@@ -1562,7 +1531,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
             comboWindowTimer = 0.22;
             if (comboCount > maxCombo) maxCombo = comboCount;
             const comboBonus = comboCount >= 3 ? Math.min(20, comboCount * 2) : 0;
-            const gained = stage&&stage!==4?[0,25,35,50][stage]:b.points + comboBonus + (!stage&&exact?2:0)+(daily?[exact?5:0,comboBonus,3][Number(dayKey.replaceAll("-",""))%3]:0);
+            const gained = stage&&stage!==3&&stage!==4?[0,25,35,50][stage]:b.points + comboBonus + ((!stage||stage===3)&&exact?2:0)+(daily?[exact?5:0,comboBonus,3][Number(dayKey.replaceAll("-",""))%3]:0);
             score += gained;
             bumpScore();
 
@@ -1620,7 +1589,6 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
     canvas.addEventListener('pointerdown', e => {
       if (!running || paused) return;
       ensureAudio();
-      if(stage===3&&owlTap(e.clientX,e.clientY)){isPointerDown=false;slashPoints=[];return}
       isPointerDown = true;
       comboCount = 0;
       comboWindowTimer = 0;
@@ -1717,8 +1685,8 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       if (running && !paused && !gameOverPending) {
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
-          if(stage)challenge();else spawnWave();
-          spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:[1.38,1.30,1.40][trialPhase()]):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
+          if(stage===3){const n=entities.length;spawnWave();const targets=entities.slice(n).filter(e=>e.kind==="berry");targets.slice(0,Math.min(1+trialPhase(),Math.max(0,3-entities.slice(0,n).filter(e=>!e.sliced&&e.bow!=null).length))).forEach(e=>e.bow=0)}else if(stage)challenge();else spawnWave();
+          spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:[1.30,1.12,1.04][trialPhase()]):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
         }
         if (comboTimer > 0) {
           comboTimer -= dt;
@@ -1730,15 +1698,15 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         }
       }
 
-      if(sunnyTimer>0&&running&&!stage&&!paused) sunnyTimer=Math.max(0,sunnyTimer-dt);
-      const sunStatus=document.getElementById('sunStatus');sunStatus.hidden=!(running&&!stage&&sunnyTimer>0);if(!sunStatus.hidden)sunStatus.textContent=L('大晴天 ','Sunny Day ','にほんばれ ')+Math.ceil(sunnyTimer)+L(' 秒',' s',' 秒');
+      if(sunnyTimer>0&&running&&(!stage||stage===3)&&!paused) sunnyTimer=Math.max(0,sunnyTimer-dt);
+      const sunStatus=document.getElementById('sunStatus');sunStatus.hidden=!(running&&(!stage||stage===3)&&sunnyTimer>0);if(!sunStatus.hidden)sunStatus.textContent=L('大晴天 ','Sunny Day ','にほんばれ ')+Math.ceil(sunnyTimer)+L(' 秒',' s',' 秒');
       const gravity = height * 0.92;
 
       for (let i = entities.length - 1; i >= 0; i--) {
         const e = entities[i];
         if (e.sliced) { entities.splice(i, 1); continue; }
         const fruitDt=simDt;
-        if(stage!==3||e.owl==='fall'){
+        {
          e.vy += gravity * fruitDt;
          e.x += e.vx * fruitDt;
          e.y += e.vy * fruitDt;
@@ -1770,7 +1738,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         ctx.restore();
 
         if (!paused && e.y > height + 90 && e.vy > 0) {
-          if (!stage && running && e.kind === 'berry') {
+          if ((!stage||stage===3) && running && e.kind === 'berry') {
             loseLife(e.x, height - 10, L(`漏掉${e.berry.name}！ -1 HP`,`Missed ${e.berry.name}! -1 HP`,`逃した：${e.berry.name}！ -1 HP`));
           }
           entities.splice(i, 1);
@@ -1888,29 +1856,6 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         ctx.restore();
       }
 
-      // Aimed Water Shuriken: visible curved flight, spinning blade, water trail and impact.
-      for(let i=aimedShuriken.length-1;i>=0;i--){
-        const s=aimedShuriken[i];s.t+=simDt;
-        if(s.t>=s.travel+.23){aimedShuriken.splice(i,1);continue}
-        const u=Math.min(1,s.t/s.travel),tx=s.target.x,ty=s.target.y;
-        const x=s.x0+(tx-s.x0)*u,y=s.y0+(ty-s.y0)*u-height*.10*Math.sin(Math.PI*u);
-        ctx.save();
-        if(u<1){
-          const tail=Math.max(0,u-.33),px=s.x0+(tx-s.x0)*tail,py=s.y0+(ty-s.y0)*tail-height*.10*Math.sin(Math.PI*tail);
-          ctx.lineCap='round';ctx.strokeStyle='#196580';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();
-          ctx.strokeStyle='#bdebf1';ctx.lineWidth=4;ctx.stroke();
-          ctx.translate(x,y);ctx.rotate(s.t*34);let radius=Math.max(18,Math.min(30,height*.065));
-          ctx.fillStyle='#73d5e8';ctx.strokeStyle='#f4f0c9';ctx.lineWidth=2.5;ctx.beginPath();
-          for(let k=0;k<8;k++){let a=k*Math.PI/4,r=k%2?radius*.30:radius;let xx=Math.cos(a)*r,yy=Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}
-          ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1a657e';ctx.beginPath();ctx.arc(0,0,radius*.23,0,7);ctx.fill();ctx.stroke();
-        }else{
-          if(!s.hit){s.hit=true;s.x=tx;s.y=ty}
-          const f=(s.t-s.travel)/.23;ctx.globalAlpha=Math.max(0,1-f);ctx.translate(s.x,s.y);ctx.strokeStyle='#cff6ef';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,9+f*40,0,7);ctx.stroke();
-          if(!prefs.low){ctx.fillStyle='#90d8e7';for(let k=0;k<8;k++){let a=k*Math.PI/4;ctx.beginPath();ctx.ellipse(Math.cos(a)*(12+f*52),Math.sin(a)*(12+f*52),4,2,a,0,7);ctx.fill()}}
-        }
-        ctx.restore();
-      }
-
       for (let i = shurikenEffects.length - 1; i >= 0; i--) {
         const s = shurikenEffects[i];
         s.life -= simDt;
@@ -2003,13 +1948,13 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
 
       // Sunny Day: sustained warm glare, smooth onset and recovery; never changes physics.
-      if(sunnyTimer>0&&running&&!stage){
-        const fade=Math.min(1,(2.2-sunnyTimer)/.16,sunnyTimer/.48);
-        const opacity=(prefs.dim?.34:.87)*Math.max(0,fade);
+      if(sunnyTimer>0&&running&&(!stage||stage===3)){
+        const fade=Math.min(1,(2.2-sunnyTimer)/.16,sunnyTimer/.65);
+        const opacity=(prefs.dim?.38:1)*Math.max(0,fade);
         ctx.save();const sun=ctx.createRadialGradient(width*.58,height*.25,0,width*.58,height*.25,Math.hypot(width,height)*.72);
         sun.addColorStop(0,'rgba(255,249,218,'+opacity+')');
-        sun.addColorStop(.55,'rgba(255,243,199,'+(opacity*.90)+')');
-        sun.addColorStop(1,'rgba(255,229,174,'+(opacity*.85)+')');
+        sun.addColorStop(.55,'rgba(255,243,199,'+(opacity*.986)+')');
+        sun.addColorStop(1,'rgba(255,229,174,'+(opacity*.96)+')');
         ctx.fillStyle=sun;ctx.fillRect(0,0,width,height);ctx.restore();
       }
 
@@ -2147,7 +2092,7 @@ names[3]=L('狙射樹梟','Decidueye','ジュナイパー');
 names[4]=L('調飲修行','Blending','調合修行');
 notes[1]=L('按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','Match the recipe: one berry per wave. Make four drinks of four berries each. Four mistakes end the trial.','上のレシピに従い、1波に1個。4個で1杯、4杯を調合。ミス4回で失敗。');
 notes[2]=L('果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','Slice with the wind when the berry center enters the gold band. Wind shifts; berries dive at the end. 24 hits, fewer than 6 mistakes.','きのみの中心が金の帯に入ったら風向きに斬る。風向きと帯が変化し終盤は急降下。24個成功、ミス6回で失敗。');
-notes[3]=L('點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','Tap berries to shoot them down, then swipe as they fall. Avoid decoys. Get 30 berries and win 70% of contests; 5 mistakes end the trial.','枝のきのみをタップして撃ち落とし、落下中に斬る。偽物を避け、30個・争奪率70%を達成。ミス5回で失敗。');
+notes[3]=L('直接滑切，搶在箭前！每次最多三箭，漏果或被射中每果扣一心。存活45秒並達1500分。','Swipe before the arrows hit. Up to 3 arrows per volley. Lose a heart per missed or shot Berry. Survive 45s with 1,500 points.','矢より先に斬ろう。最大3本同時。逃したり射抜かれたりしたきのみ1個につきライフ1減少。45秒生き残り1500点。');
 notes[4]=L('自由選果，不扣生命；切滿四果即可調製。','Choose freely; no life loss. Blend after 4 berries.','自由にきのみを選ぶ。ライフ減少なし、4個から調合可能。');
 grades[0]=L('未成','Incomplete','未完成');
 grades[1]=L('普通','Standard','普通');
@@ -2182,3 +2127,22 @@ function refreshDexLabels(){
  });
 }
 refreshDexLabels();
+
+const languageDialog=document.createElement('dialog');
+languageDialog.id='langPicker';
+languageDialog.innerHTML=languageMenu.innerHTML+'<button aria-label="Close">×</button>';
+document.body.append(languageDialog);
+function addLang(parent){
+ const btn=languageBtn.cloneNode(true);btn.removeAttribute('id');btn.classList.add('langExtra');btn.removeAttribute('aria-expanded');btn.setAttribute('aria-haspopup','dialog');
+ btn.onclick=ev=>{ev.stopPropagation();if(running&&!paused)togglePause();languageDialog.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lang===locale)));languageDialog.showModal()};
+ parent.append(btn)
+}
+addLang(document.querySelector('.hud-right'));addLang(document.querySelector('.pause-card'));addLang(document.querySelector('#scroll header'));
+languageDialog.onclick=e=>{
+ const lang=e.target.dataset.lang;languageDialog.close();if(!lang)return;
+ setLocale(lang);phaseSeen=-1;comboBanner.textContent='';document.getElementById('phase9').classList.remove('on');
+ if(paused){togglePause();togglePause()}
+ if(pick.open)board();
+ if(archive.open){const top=archive.scrollTop;openArchive(archive.dataset.tab);archive.scrollTop=top}
+ if(!gameOverOverlay.classList.contains('hidden')&&drawLastResult)drawLastResult()
+}
