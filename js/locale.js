@@ -38,3 +38,9 @@ languageBtn.onclick=e=>{e.stopPropagation();languageMenu.hidden=!languageMenu.hi
 languageMenu.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-lang]');if(b){setLocale(b.dataset.lang);closeLanguageMenu();languageBtn.focus()}};
 document.addEventListener('click',e=>{if(!e.target.closest('#languageMenu')&&!e.target.closest('#languageBtn'))closeLanguageMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!languageMenu.hidden){closeLanguageMenu();languageBtn.focus()}});
+localizedDOM["200"].text = [
+  "大晴天",
+  "Sunny Day",
+  "にほんばれ"
+];
+applyLocaleDOM();
