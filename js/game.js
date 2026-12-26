@@ -20,6 +20,7 @@
     const MAX_SHURIKEN_PP = 5;
     let shurikenPP = MAX_SHURIKEN_PP;
     let shurikenEffects = [];
+    let aimedShuriken = [];
 
     // Web Audio API 輕量合成音效（無外部音檔依賴，支援靜音開關）
     let audioCtx = null;
@@ -100,7 +101,7 @@
     }
     function updateFsButtons() {
       const fs = isFullscreen();
-      const label=fs?'退出全螢幕':'進入全螢幕';
+      const label=fs?L('退出全螢幕','Exit fullscreen','全画面解除'):L('進入全螢幕','Enter fullscreen','全画面表示');
       const corners=fs?'M3 9H9V3 M15 3V9H21 M21 15H15V21 M9 21V15H3':'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15';
       for(const btn of [coverFsBtn,hudFsBtn]){
         btn.setAttribute('aria-label',label);
@@ -110,7 +111,9 @@
     }
     updateFsButtons();
     window.addEventListener('pageshow',updateFsButtons);
-    async function toggleFullscreen() {
+    async function toggleFullscreen(event) {
+      // Only an intentional, trusted click on either explicit fullscreen control can change mode.
+      if(!event?.isTrusted || ![coverFsBtn,hudFsBtn].includes(event.currentTarget))return;
       try {
         if (!isFullscreen()) {
           const el = document.documentElement;
@@ -146,29 +149,29 @@
 
     // 樹果設定（保留 15 種樹果與所有數值、大小、效果）
     const BERRY_TYPES = [
-      { id: 'cheri', name: '櫻子果', radius: 22, points: 30, juice: '#ff4d4f', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 0], weight: 1.973 },
-      { id: 'leppa', name: '蘋野果', radius: 29, points: 18, juice: '#ff5c4d', combo: 1, heal: 0, pp: 1, flavor: [1, 1, 0, 1, 1], weight: 1.1875 },
-      { id: 'rawst', name: '莓莓果', radius: 24, points: 25, juice: '#5cc8ff', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
-      { id: 'chesto', name: '零餘果', radius: 27, points: 20, juice: '#6c7ae0', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
-      { id: 'lum', name: '木子果', radius: 28, points: 20, juice: '#74c655', combo: 1, heal: 0, flavor: [1, 1, 1, 1, 0], weight: 1.547 },
-      { id: 'pecha', name: '桃桃果', radius: 30, points: 18, juice: '#ff9ebb', combo: 1, heal: 0, flavor: [0, 1, 0, 0, 0], weight: 1.436 },
-      { id: 'aspear', name: '利木果', radius: 30, points: 18, juice: '#d9d836', combo: 1, heal: 0, flavor: [0, 0, 0, 0, 1], weight: 0.777 },
-      { id: 'tamato', name: '莓榴果', radius: 32, points: 20, juice: '#b455d9', combo: 1, heal: 0, flavor: [0, 0.5, 0, 1, 0], weight: 0.803 },
-      { id: 'oran', name: '橙橙果', radius: 31, points: 15, juice: '#3b9eff', combo: 1, heal: 0, flavor: [1, 0, 1, 1, 1], weight: 0.887 },
-      { id: 'sitrus', name: '文柚果', radius: 40, points: 12, juice: '#f4d35e', combo: 1, heal: 1, flavor: [0, 1, 1, 1, 1], weight: 1.1875 },
-      { id: 'pinap', name: '凰梨果', radius: 44, points: 10, juice: '#ffe066', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 1], weight: 1.638 },
-      { id: 'durin', name: '金枕果', radius: 42, points: 14, juice: '#a8e05f', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0.3333333333333333], weight: 0.55 },
-      { id: 'cornn', name: '玉黍果', radius: 29, points: 22, juice: '#b873d9', combo: 1, heal: 0, flavor: [0, 0.5, 1, 0, 0], weight: 0.994 },
-      { id: 'melon', name: '樂芭果', radius: 30, points: 18, juice: '#d8e86b', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
-      { id: 'spikypur', name: '異奇果', radius: 25, points: 25, juice: '#8a6fe3', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
-      { id: 'bicolor', name: '椰木果', radius: 42, points: 12, juice: '#a38bd9', combo: 1, heal: 0, flavor: [0, 0.3333333333333333, 1, 0, 0], weight: 0.94 },
-      { id: 'payapa', name: '福祿果', radius: 30, points: 20, juice: '#bc568c', combo: 1, heal: 0, flavor: [0, 0.6666666666666666, 0, 0, 1], weight: 0.993 },
-      { id: 'yache', name: '番荔果', radius: 39, points: 14, juice: '#499cae', combo: 1, heal: 0, flavor: [0, 0, 0.6666666666666666, 0, 1], weight: 0.59 },
-      { id: 'wepear', name: '西梨果', radius: 24, points: 25, juice: '#60a65c', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 1], weight: 0.55 }
+      { id: 'cheri', name: L('櫻子果','Cheri Berry','クラボのみ'), radius: 22, points: 30, juice: '#ff4d4f', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 0], weight: 1.973 },
+      { id: 'leppa', name: L('蘋野果','Leppa Berry','ヒメリのみ'), radius: 29, points: 18, juice: '#ff5c4d', combo: 1, heal: 0, pp: 1, flavor: [1, 1, 0, 1, 1], weight: 1.1875 },
+      { id: 'rawst', name: L('莓莓果','Rawst Berry','チーゴのみ'), radius: 24, points: 25, juice: '#5cc8ff', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
+      { id: 'chesto', name: L('零餘果','Chesto Berry','カゴのみ'), radius: 27, points: 20, juice: '#6c7ae0', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
+      { id: 'lum', name: L('木子果','Lum Berry','ラムのみ'), radius: 28, points: 20, juice: '#74c655', combo: 1, heal: 0, flavor: [1, 1, 1, 1, 0], weight: 1.547 },
+      { id: 'pecha', name: L('桃桃果','Pecha Berry','モモンのみ'), radius: 30, points: 18, juice: '#ff9ebb', combo: 1, heal: 0, flavor: [0, 1, 0, 0, 0], weight: 1.436 },
+      { id: 'aspear', name: L('利木果','Aspear Berry','ナナシのみ'), radius: 30, points: 18, juice: '#d9d836', combo: 1, heal: 0, flavor: [0, 0, 0, 0, 1], weight: 0.777 },
+      { id: 'tamato', name: L('莓榴果','Tamato Berry','マトマのみ'), radius: 32, points: 20, juice: '#b455d9', combo: 1, heal: 0, flavor: [0, 0.5, 0, 1, 0], weight: 0.803 },
+      { id: 'oran', name: L('橙橙果','Oran Berry','オレンのみ'), radius: 31, points: 15, juice: '#3b9eff', combo: 1, heal: 0, flavor: [1, 0, 1, 1, 1], weight: 0.887 },
+      { id: 'sitrus', name: L('文柚果','Sitrus Berry','オボンのみ'), radius: 40, points: 12, juice: '#f4d35e', combo: 1, heal: 1, flavor: [0, 1, 1, 1, 1], weight: 1.1875 },
+      { id: 'pinap', name: L('凰梨果','Pinap Berry','パイルのみ'), radius: 44, points: 10, juice: '#ffe066', combo: 1, heal: 0, flavor: [1, 0, 0, 0, 1], weight: 1.638 },
+      { id: 'durin', name: L('金枕果','Durin Berry','ドリのみ'), radius: 42, points: 14, juice: '#a8e05f', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0.3333333333333333], weight: 0.55 },
+      { id: 'cornn', name: L('玉黍果','Cornn Berry','モコシのみ'), radius: 29, points: 22, juice: '#b873d9', combo: 1, heal: 0, flavor: [0, 0.5, 1, 0, 0], weight: 0.994 },
+      { id: 'melon', name: L('樂芭果','Aguav Berry','バンジのみ'), radius: 30, points: 18, juice: '#d8e86b', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 0], weight: 0.641 },
+      { id: 'spikypur', name: L('異奇果','Wiki Berry','ウイのみ'), radius: 25, points: 25, juice: '#8a6fe3', combo: 1, heal: 0, flavor: [0, 0, 1, 0, 0], weight: 0.832 },
+      { id: 'bicolor', name: L('椰木果','Pamtre Berry','シーヤのみ'), radius: 42, points: 12, juice: '#a38bd9', combo: 1, heal: 0, flavor: [0, 0.3333333333333333, 1, 0, 0], weight: 0.94 },
+      { id: 'payapa', name: L('福祿果','Payapa Berry','ウタンのみ'), radius: 30, points: 20, juice: '#bc568c', combo: 1, heal: 0, flavor: [0, 0.6666666666666666, 0, 0, 1], weight: 0.993 },
+      { id: 'yache', name: L('番荔果','Yache Berry','ヤチェのみ'), radius: 39, points: 14, juice: '#499cae', combo: 1, heal: 0, flavor: [0, 0, 0.6666666666666666, 0, 1], weight: 0.59 },
+      { id: 'wepear', name: L('西梨果','Wepear Berry','セシナのみ'), radius: 24, points: 25, juice: '#60a65c', combo: 1, heal: 0, flavor: [0, 0, 0, 1, 1], weight: 0.55 }
     ];
     const totalBerryWeight=BERRY_TYPES.reduce((n,b)=>n+b.weight,0);
     function weightedBerry(){let x=random95()*totalBerryWeight;for(const b of BERRY_TYPES){x-=b.weight;if(x<0)return b}return BERRY_TYPES.at(-1)}
-    function berryLabel(b){return ['辣','甜','澀','苦','酸'].filter((_,i)=>b.flavor[i]>0).join('・')}
+    function berryLabel(b){return [L('辣','Spicy','辛'),L('甜','Sweet','甘'),L('澀','Dry','渋'),L('苦','Bitter','苦'),L('酸','Sour','酸')].filter((_,i)=>b.flavor[i]>0).join(L('・',' · ','・'))}
     function suri(a,k,fruit){
  let g=a.getContext('2d'),n=a.width,im=g.getImageData(0,0,n,n),p=im.data,q=p.slice(),seed=83
  let ink=[18,35,44],cream=[255,227,160],pitch=fruit?31:58
@@ -436,12 +439,12 @@ function drawBounsweetArt(c,r){drawBerryArt(c,'bounsweet',r)}
     let comboTimer = 0;
     let comboWindowTimer = 0;
 
-    bestDisplay.textContent = `最高分：${bestScore}`;
+    bestDisplay.textContent = L(`最高分：${bestScore}`,`Best: ${bestScore}`,`最高得点：${bestScore}`);
 
     function updateHud() {
       scoreDisplay.textContent = score;
-      bestDisplay.textContent =daily?'今日最佳 '+(localStorage.getItem('bn95day'+dayKey)||0):stage===4?'配方・'+drinks[brewTarget][0]:practice?'練習・不計紀錄':stage?'目標 '+goals[stage]: `最高分：${bestScore}`;
-      livesDisplay.setAttribute('aria-label',stage?names[stage]:'剩餘 '+lives+' 顆心')
+      bestDisplay.textContent =daily?L('今日最佳 ','Today best: ','今日の最高 ')+(localStorage.getItem('bn95day'+dayKey)||0):stage===4?L('配方・','Recipe · ','レシピ・')+drinks[brewTarget][0]:practice?L('練習・不計紀錄','Practice · unranked','練習・記録対象外'):stage?L('目標 ','Goal: ','目標 ')+goals[stage]: L(`最高分：${bestScore}`,`Best: ${bestScore}`,`最高得点：${bestScore}`);
+      livesDisplay.setAttribute('aria-label',stage?names[stage]:L('剩餘 ','Lives: ','残り ')+lives+L(' 顆心',' lives',' ライフ'))
       livesDisplay.innerHTML=stage?names[stage]:[0,1,2].map(i=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22C9 19 1 13 1 8A6.4 6.4 0 0 1 13 5A6.4 6.4 0 0 1 25 8C25 13 17 19 13 22Z" fill="${i<lives?'#d44932':'none'}" stroke="${i<lives?'#ffdfa0':'#8d9081'}" stroke-width="1.5"/>${i<lives?'<path d="M4 10Q3 5 9 5Q6 6 4 10" fill="#ffdf96"/>':''}</svg>`).join('');
       if (shurikenBtn) {
         shurikenBtn.disabled = shurikenPP <= 0;
@@ -676,23 +679,23 @@ const legacyKeys=['pokemonBerryBest','trialBest8-1','trialBest8-2','trialBest8-3
 const perfectCue9=new Audio('assets/audio/precise-cut.mp3');perfectCue9.volume=.38; AudioMix.registerEffect(perfectCue9,.38);let lastCue9=-1000;
 function playPerfect9(){if(AudioMix.state.mute||AudioMix.state.effects===0||performance.now()-lastCue9<120)return;lastCue9=performance.now();perfectCue9.currentTime=0;perfectCue9.play().catch(()=>{})}
 let practice=false,perfect=0,errors=0,skillUses=0,phaseSeen=-1,runTime=0,stamps=[],cutBursts=[],trainingStage=0,recipeNames=[],fresh=0
-const flavorNames=['辣','甜','澀','苦','酸'],flavorIds=[0,5,3,2,6]
+const flavorNames=[L('辣','Spicy','辛'),L('甜','Sweet','甘'),L('澀','Dry','渋'),L('苦','Bitter','苦'),L('酸','Sour','酸')],flavorIds=[0,5,3,2,6]
 const drinks=[
- ['苦甜月露','#be7cbe','甜苦各占至少三成，其他味少',a=>a[1]>=.30&&a[3]>=.30&&a[0]+a[2]+a[4]<=.25],
- ['紅蓮烈飲','#cc4531','辣味至少六成',a=>a[0]>=.60],
- ['青嵐清露','#8db94d','澀酸合計至少七成',a=>a[2]+a[4]>=.70&&a[2]>=.23&&a[4]>=.23],
- ['五味錦釀','#ce9d52','五味差距在一成以內',a=>Math.max(...a)-Math.min(...a)<=.10],
- ['南國蜜露','#eaa8a0','甜味至少六成',a=>a[1]>=.60],
- ['幽月秘釀','#6868a4','苦酸合計八成，且兩味相近',a=>a[3]+a[4]>=.8&&Math.abs(a[3]-a[4])<=.17],
- ['露草青飲','#b1bc47','澀味至少六成',a=>a[2]>=.60],
- ['雪浪酸飲','#edd15b','酸味至少六成',a=>a[4]>=.60],
- ['墨雨苦茶','#a38cb0','苦味至少六成',a=>a[3]>=.60],
- ['山海百果','#c2a375','使用至少八種不同樹果',a=>new Set(slicedBerries.map(b=>b.id)).size>=8],
- ['風花果釀','#ecb176','切開至少四顆樹果',a=>true]
+ [L('苦甜月露','Moonlit Nectar','苦甘月露'),'#be7cbe',L('甜苦各占至少三成，其他味少','Sweet and Bitter ≥30% each; other flavors ≤25%','甘さ・苦さが各30%以上、他は合計25%以下'),a=>a[1]>=.30&&a[3]>=.30&&a[0]+a[2]+a[4]<=.25],
+ [L('紅蓮烈飲','Crimson Lotus','紅蓮の烈飲'),'#cc4531',L('辣味至少六成','Spicy ≥60%','辛さ60%以上'),a=>a[0]>=.60],
+ [L('青嵐清露','Verdant Mist','青嵐の清露'),'#8db94d',L('澀酸合計至少七成','Dry + Sour ≥70%','渋さ・酸味が合計70%以上'),a=>a[2]+a[4]>=.70&&a[2]>=.23&&a[4]>=.23],
+ [L('五味錦釀','Fivefold Brocade','五味錦醸'),'#ce9d52',L('五味差距在一成以內','All five flavors within 10%','五味の差が10%以内'),a=>Math.max(...a)-Math.min(...a)<=.10],
+ [L('南國蜜露','Tropical Honeydew','南国の蜜露'),'#eaa8a0',L('甜味至少六成','Sweet ≥60%','甘さ60%以上'),a=>a[1]>=.60],
+ [L('幽月秘釀','Secret Moonbrew','幽月の秘醸'),'#6868a4',L('苦酸合計八成，且兩味相近','Bitter + Sour ≥80%, with similar shares','苦さ・酸味が合計80%以上で同程度'),a=>a[3]+a[4]>=.8&&Math.abs(a[3]-a[4])<=.17],
+ [L('露草青飲','Dayflower Dew','露草の青飲'),'#b1bc47',L('澀味至少六成','Dry ≥60%','渋さ60%以上'),a=>a[2]>=.60],
+ [L('雪浪酸飲','Snowwave Tonic','雪浪の酸飲'),'#edd15b',L('酸味至少六成','Sour ≥60%','酸味60%以上'),a=>a[4]>=.60],
+ [L('墨雨苦茶','Ink Rain Tea','墨雨の苦茶'),'#a38cb0',L('苦味至少六成','Bitter ≥60%','苦さ60%以上'),a=>a[3]>=.60],
+ [L('山海百果','Mountain & Sea','山海百果'),'#c2a375',L('使用至少八種不同樹果','At least 8 different berries','8種類以上のきのみ'),a=>new Set(slicedBerries.map(b=>b.id)).size>=8],
+ [L('風花果釀','Windflower Brew','風花の果醸'),'#ecb176',L('切開至少四顆樹果','Slice at least 4 berries','きのみを4個以上斬る'),a=>true]
 ]
 const medals=[
- ['初斬','完成首次切果',()=>slicedCount>0],['十果','切果十顆',()=>slicedCount>=10],['百果','單局百顆',()=>slicedCount>=100],['三連','三連擊',()=>maxCombo>=3],['五連','五連擊',()=>maxCombo>=5],['十連','十連擊',()=>maxCombo>=10],['無傷','經典千分且未失手',()=>!stage&&score>=1000&&!errors],['千分','經典千分',()=>!stage&&score>=1000],['五千','經典五千分',()=>!stage&&score>=5000],['萬分','經典萬分',()=>!stage&&score>=10000],['居合','十次精準斬',()=>perfect>=10],['飛水','使用手裡劍',()=>skillUses>0],['純刀','經典兩千分且未使用手裡劍',()=>!stage&&score>=2000&&!skillUses],['長修','經典三分鐘',()=>!stage&&runTime>=180],['月露','完成第一關',()=>stage===1&&win()],['南海','完成第二關',()=>stage===2&&win()],['秋射','完成第三關',()=>stage===3&&win()],['月下無誤','第一關零失誤通關',()=>stage===1&&win()&&!mistakes],['凌風無誤','第二關零失誤通關',()=>stage===2&&win()&&!mistakes],['破影無誤','第三關零失誤通關',()=>stage===3&&win()&&!mistakes],['皆傳','取得 S 級',()=>rank9()==='S'],['珍釀','收藏五款飲品',()=>Object.keys(book.drinks).length>=5],['調飲師','收藏十款飲品',()=>Object.keys(book.drinks).length>=10],['三道皆傳','三關皆獲 S 級',()=>[1,2,3].every(i=>book.rank[i]==='S')]]
-medals.push(['酸梅之道','極品雪浪酸飲',()=>quality[7]===4],['五味皆傳','五款單味極品',()=>[1,4,6,7,8].every(i=>quality[i]===4)],['一閃','連續十次精斬',()=>longest>=10],['忍者的自尊','經典五千分不用手裡劍',()=>!stage&&score>=5000&&!skillUses],['壺中天地','十一款極品',()=>drinks.every((_,i)=>quality[i]===4)],['十九果物語','單局切開十九種樹果',()=>new Set(slicedBerries.map(b=>b.id)).size===19])
+ [L('初斬','First Cut','初斬り'),L('完成首次切果','Slice your first berry','初めてきのみを斬る'),()=>slicedCount>0],[L('十果','Ten Fruits','十果'),L('切果十顆','Slice 10 berries','きのみを10個斬る'),()=>slicedCount>=10],[L('百果','Hundred Fruits','百果'),L('單局百顆','Slice 100 in one run','1回で100個斬る'),()=>slicedCount>=100],[L('三連','Triple','三連'),L('三連擊','3-hit combo','3連撃'),()=>maxCombo>=3],[L('五連','Fivefold','五連'),L('五連擊','5-hit combo','5連撃'),()=>maxCombo>=5],[L('十連','Tenfold','十連'),L('十連擊','10-hit combo','10連撃'),()=>maxCombo>=10],[L('無傷','Untouched','無傷'),L('經典千分且未失手','1,000 classic points without a miss','通常で1000点・ミスなし'),()=>!stage&&score>=1000&&!errors],[L('千分','Thousand','千点'),L('經典千分','1,000 classic points','通常で1000点'),()=>!stage&&score>=1000],[L('五千','Five Thousand','五千'),L('經典五千分','5,000 classic points','通常で5000点'),()=>!stage&&score>=5000],[L('萬分','Myriad','万点'),L('經典萬分','10,000 classic points','通常で10000点'),()=>!stage&&score>=10000],[L('居合','Iaido','居合'),L('十次精準斬','10 precise cuts','精密斬り10回'),()=>perfect>=10],[L('飛水','Water Blade','飛水'),L('使用手裡劍','Use a shuriken','手裏剣を使う'),()=>skillUses>0],[L('純刀','Pure Blade','純刀'),L('經典兩千分且未使用手裡劍','2,000 classic points without shuriken','通常で手裏剣なし2000点'),()=>!stage&&score>=2000&&!skillUses],[L('長修','Long Training','長修'),L('經典三分鐘','3 minutes in classic','通常で3分間'),()=>!stage&&runTime>=180],[L('月露','Moon Dew','月露'),L('完成第一關','Clear trial 1','第一試練をクリア'),()=>stage===1&&win()],[L('南海','Southern Sea','南海'),L('完成第二關','Clear trial 2','第二試練をクリア'),()=>stage===2&&win()],[L('秋射','Autumn Shot','秋射'),L('完成第三關','Clear trial 3','第三試練をクリア'),()=>stage===3&&win()],[L('月下無誤','Flawless Moon','月下無誤'),L('第一關零失誤通關','Clear trial 1 with no mistakes','第一試練をノーミスでクリア'),()=>stage===1&&win()&&!mistakes],[L('凌風無誤','Flawless Wind','凌風無誤'),L('第二關零失誤通關','Clear trial 2 with no mistakes','第二試練をノーミスでクリア'),()=>stage===2&&win()&&!mistakes],[L('破影無誤','Flawless Shadow','破影無誤'),L('第三關零失誤通關','Clear trial 3 with no mistakes','第三試練をノーミスでクリア'),()=>stage===3&&win()&&!mistakes],[L('皆傳','Mastery','皆伝'),L('取得 S 級','Earn rank S','Sランクを獲得'),()=>rank9()==='S'],[L('珍釀','Rare Brews','珍醸'),L('收藏五款飲品','Collect 5 drinks','飲料を5種類集める'),()=>Object.keys(book.drinks).length>=5],[L('調飲師','Brewmaster','調合師'),L('收藏十款飲品','Collect 10 drinks','飲料を10種類集める'),()=>Object.keys(book.drinks).length>=10],[L('三道皆傳','Triple Mastery','三道皆伝'),L('三關皆獲 S 級','Rank S in all 3 trials','全3試練でSランク'),()=>[1,2,3].every(i=>book.rank[i]==='S')]]
+medals.push([L('酸梅之道','Way of the Sour Plum','酸梅の道'),L('極品雪浪酸飲','Master Snowwave Tonic','極品の雪浪の酸飲'),()=>quality[7]===4],[L('五味皆傳','Fivefold Mastery','五味皆伝'),L('五款單味極品','Master all 5 single-flavor drinks','単味飲料5種を極品にする'),()=>[1,4,6,7,8].every(i=>quality[i]===4)],[L('一閃','Flash Blade','一閃'),L('連續十次精斬','10 precise cuts in a row','精密斬り10回連続'),()=>longest>=10],[L('忍者的自尊','Ninja Pride','忍者の誇り'),L('經典五千分不用手裡劍','5,000 classic points without shuriken','通常で手裏剣なし5000点'),()=>!stage&&score>=5000&&!skillUses],[L('壺中天地','World in a Pot','壺中天地'),L('十一款極品','Master all 11 drinks','全11種を極品にする'),()=>drinks.every((_,i)=>quality[i]===4)],[L('十九果物語','Tale of 19 Berries','十九果物語'),L('單局切開十九種樹果','Slice all 19 berry types in one run','1回で19種類のきのみを斬る'),()=>new Set(slicedBerries.map(b=>b.id)).size===19])
 function load9(){try{let a=JSON.parse(localStorage.getItem('berryNinjaV9')||'{}');return {drinks:a.drinks||{},medals:a.medals||{},rank:a.rank||{},runs:a.runs||0}}catch{return {drinks:{},medals:{},rank:{},runs:0}}}
 let book=load9(),currentDrink=null,brewTarget=0;
 const brewFinish=document.getElementById('brewFinish'),brewHint=document.getElementById('brewHint')
@@ -703,16 +706,16 @@ brewFinish.onclick=()=>{if(stage===4&&running&&!paused&&slicedCount>=4)endGame()
 const sTrial=[0,23,36,30];
 function precision952(){return slicedCount?Math.floor(100*perfect/slicedCount):0}
 function rank9(){
- if(stage===4)return brewMatch()?'成':'未'
+ if(stage===4)return brewMatch()?L('成','OK','成'):L('未','—','未')
  if(stage){if(!win())return 'C';if(stage===3)return mistakes===0&&owlRate()>=90&&precision952()>=70?'S':mistakes<=1&&owlRate()>=80?'A':'B';return mistakes===0&&loot>=sTrial[stage]&&precision952()>=70?'S':mistakes<=1?'A':'B'}
  if(daily)return score>=3100&&precision952()>=45&&maxCombo>=5&&errors<=4?'S':score>=1400?'A':score>=650?'B':'C'
  return score>=8500&&precision952()>=35&&maxCombo>=6&&errors<=8?'S':score>=2000?'A':score>=800?'B':'C'
 }
 function rankTarget952(){
  if(stage===4||practice)return ''
- if(stage===3)return 'S：零失誤・爭奪九成・精斬七成';
- if(stage)return 'S：零失誤・'+sTrial[stage]+' 果・精斬七成'
- return daily?'S：3100 分・精斬 45%・五連・失誤最多 4':'S：8500 分・精斬 35%・六連・失誤最多 8'
+ if(stage===3)return L('S：零失誤・爭奪九成・精斬七成','S: 0 misses · 90% contests · 70% precise','S：ミス0・争奪90%・精密70%');
+ if(stage)return L('S：零失誤・','S: 0 misses · ','S：ミス0・')+sTrial[stage]+L(' 果・精斬七成',' berries · 70% precise',' 個・精密70%')
+ return daily?L('S：3100 分・精斬 45%・五連・失誤最多 4','S: 3100 pts · 45% precise · combo 5 · ≤4 misses','S：3100 点・精密45%・5連撃・ミス4以下'):L('S：8500 分・精斬 35%・六連・失誤最多 8','S: 8500 pts · 35% precise · combo 6 · ≤8 misses','S：8500 点・精密35%・6連撃・ミス8以下')
 }
 function getDrink(){
  if(slicedBerries.length<4)return null
@@ -743,22 +746,22 @@ function printCup(c,i,w,h){
 }
 const archive=document.getElementById('archive')
 function openArchive(which='medals'){
- archive.innerHTML='<header><b>修行卷物</b><button data-a="medals">成就</button><button data-a="drinks">飲品</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>'
+ archive.innerHTML=L('<header><b>修行卷物</b><button data-a="medals">成就</button><button data-a="drinks">飲品</button><button data-a="practice">練習</button><button data-a="daily">每日</button><button data-a="options">設定</button><button data-a="close">返回</button></header><section></section>','<header><b>Scrolls</b><button data-a="medals">Medals</button><button data-a="drinks">Drinks</button><button data-a="practice">Practice</button><button data-a="daily">Daily</button><button data-a="options">Settings</button><button data-a="close">Back</button></header><section></section>','<header><b>修行巻物</b><button data-a="medals">実績</button><button data-a="drinks">飲料</button><button data-a="practice">練習</button><button data-a="daily">日替わり</button><button data-a="options">設定</button><button data-a="close">戻る</button></header><section></section>')
  archive.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='close'?archive.close():openArchive(b.dataset.a))
  let g=archive.querySelector('section')
  if(which==='drinks'||which==='brew'){
-  let tabs=document.createElement('nav');tabs.className='drink-tabs';tabs.setAttribute('aria-label','飲品');
-  tabs.innerHTML='<button data-sub="drinks">飲品收藏</button><button data-sub="brew">調飲修行</button>';
+  let tabs=document.createElement('nav');tabs.className='drink-tabs';tabs.setAttribute('aria-label',L('飲品','Drinks','飲料'));
+  tabs.innerHTML=L('<button data-sub="drinks">飲品收藏</button><button data-sub="brew">調飲修行</button>','<button data-sub="drinks">Collection</button><button data-sub="brew">Blending</button>','<button data-sub="drinks">飲料図鑑</button><button data-sub="brew">調合修行</button>');
   g.before(tabs);tabs.querySelectorAll('[data-sub]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.sub===which));b.onclick=()=>openArchive(b.dataset.sub)})
  }
  extra95(which,g);if(which==='drinks')drinks.forEach((d,i)=>{
- let a=document.createElement('article'),known=book.drinks[i];a.innerHTML='<canvas width="180" height="110"></canvas><b>'+ (known?d[0]:'未入冊')+'</b><small>'+d[2]+'</small><em>'+ (known?'已調製 '+known+' 次':'尚未取得')+'</em>'
+ let a=document.createElement('article'),known=book.drinks[i];a.innerHTML='<canvas width="180" height="110"></canvas><b>'+ (known?d[0]:L('未入冊','Undiscovered','未登録'))+'</b><small>'+d[2]+'</small><em>'+ (known?L('已調製 ','Brewed ','調合済み ')+known+L(' 次',' times',' 回'):L('尚未取得','Not unlocked','未獲得'))+'</em>'
  printCup(a.querySelector('canvas').getContext('2d'),i,180,110);if(!known)a.querySelector('canvas').style.filter='grayscale(1) opacity(.55)';g.append(a)
  })
- if(which==='medals')medals.forEach((m,i)=>{let a=document.createElement('article');a.innerHTML='<span class="seal9">'+(book.medals[i]?'印':'未')+'</span><b>'+m[0]+'</b><small>'+m[1]+'</small>';g.append(a)})
- if(which==='brew'){let tip=document.createElement('small');tip.style.gridColumn='1/-1';tip.textContent='自由選果，四果成飲。精配為上品，滿六果升特上，再有四次精斬成極品。';g.append(tip)}
- if(which==='brew')drinks.forEach((d,i)=>{let a=document.createElement('button');a.innerHTML='<canvas width="180" height="110"></canvas><b>'+d[0]+'</b><small>'+d[2]+'</small><small>精配・'+fine95[i]+'</small><em>最佳・'+grades[quality[i]||0]+'</em>';printCup(a.querySelector('canvas').getContext('2d'),i,180,110);a.onclick=()=>startBrew(i);g.append(a)})
- if(which==='practice')[0,1,2,3].forEach(i=>{let a=document.createElement('button');a.innerHTML='<b>'+names[i]+'</b><small>'+ (i?notes[i]:'辨識樹果、練習飛水手裡劍')+'</small>';a.onclick=()=>{practice=true;stage=i;archive.close();startGame()};g.append(a)})
+ if(which==='medals')medals.forEach((m,i)=>{let a=document.createElement('article');a.innerHTML='<span class="seal9">'+(book.medals[i]?L('印','✓','印'):L('未','—','未'))+'</span><b>'+m[0]+'</b><small>'+m[1]+'</small>';g.append(a)})
+ if(which==='brew'){let tip=document.createElement('small');tip.style.gridColumn='1/-1';tip.textContent=L('自由選果，四果成飲。精配為上品，滿六果升特上，再有四次精斬成極品。','Choose berries freely. 4 make a drink; exact ratios earn Fine, 6 berries earn Great, and 4 precise cuts earn Master.','自由にきのみを選び、4個で調合。精密な配合で上品、6個で特上、精密斬り4回で極品。');g.append(tip)}
+ if(which==='brew')drinks.forEach((d,i)=>{let a=document.createElement('button');a.innerHTML='<canvas width="180" height="110"></canvas><b>'+d[0]+'</b><small>'+d[2]+L('</small><small>精配・','</small><small>Exact · ','</small><small>精密配合・')+fine95[i]+L('</small><em>最佳・','</small><em>Best · ','</small><em>最高・')+grades[quality[i]||0]+'</em>';printCup(a.querySelector('canvas').getContext('2d'),i,180,110);a.onclick=()=>startBrew(i);g.append(a)})
+ if(which==='practice')[0,1,2,3].forEach(i=>{let a=document.createElement('button');a.innerHTML='<b>'+names[i]+'</b><small>'+ (i?notes[i]:L('辨識樹果、練習飛水手裡劍','Learn berries and Water Shuriken','きのみの見分けとみずしゅりけんの練習'))+'</small>';a.onclick=()=>{practice=true;stage=i;archive.close();startGame()};g.append(a)})
  if(!archive.open)archive.showModal()
  archive.scrollTop=0;archive.querySelector('[data-a="'+(which==='brew'?'drinks':which)+'"]').setAttribute('aria-pressed','true')
 }
@@ -797,8 +800,8 @@ function sceneMotion(t){
  ctx.restore()
 }
 
-const names=['經典修行','脫殼忍者','熱帶龍','狙射樹梟','調飲修行'],goals=[0,400,840,1500,0]
-const notes=['','按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','自由選果，不扣生命；切滿四果即可調製。']
+const names=[L('經典修行','Classic','通常修行'),L('脫殼忍者','Shedinja','ヌケニン'),L('熱帶龍','Tropius','トロピウス'),L('狙射樹梟','Decidueye','ジュナイパー'),L('調飲修行','Blending','調合修行')],goals=[0,400,840,1500,0]
+const notes=['',L('按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','Match the recipe: one berry per wave. Make four drinks of four berries each. Four mistakes end the trial.','上のレシピに従い、1波に1個。4個で1杯、4杯を調合。ミス4回で失敗。'),L('果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','Slice with the wind when the berry center enters the gold band. Wind shifts; berries dive at the end. 24 hits, fewer than 6 mistakes.','きのみの中心が金の帯に入ったら風向きに斬る。風向きと帯が変化し終盤は急降下。24個成功、ミス6回で失敗。'),L('點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','Tap berries to shoot them down, then swipe as they fall. Avoid decoys. Get 30 berries and win 70% of contests; 5 mistakes end the trial.','枝のきのみをタップして撃ち落とし、落下中に斬る。偽物を避け、30個・争奪率70%を達成。ミス5回で失敗。'),L('自由選果，不扣生命；切滿四果即可調製。','Choose freely; no life loss. Blend after 4 berries.','自由にきのみを選ぶ。ライフ減少なし、4個から調合可能。')]
 let mistakes=0,order=[],usedWave=-1
 const limits=[0,4,6,5],needed=[0,16,24,30]
 let owlOffered=0;
@@ -808,21 +811,21 @@ function recipe(){
  order=pools[Math.floor(Math.random()*pools.length)]
 }
 function progress(){
- if(!stage)return '';if(stage===4)return '已取 '+slicedCount+' 果・'+(brewMatch()?'配方完成':'自由選果')
- let value=stage===1?'調飲 '+Math.floor(loot/4)+'/4 杯':stage===2?'順風 '+loot+'/24':'搶果 '+loot+'/30・爭奪 '+owlRate()+'%'
- return value+'　失誤 '+mistakes+'/'+limits[stage]
+ if(!stage)return '';if(stage===4)return L('已取 ','Collected: ','取得 ')+slicedCount+L(' 果・',' berries · ',' 個・')+(brewMatch()?L('配方完成','Recipe met','配合達成'):L('自由選果','Choose berries','自由選択'))
+ let value=stage===1?L('調飲 ','Drinks: ','調合 ')+Math.floor(loot/4)+L('/4 杯','/4 cups','/4 杯'):stage===2?L('順風 ','Wind: ','順風 ')+loot+'/24':L('搶果 ','Berries: ','争奪 ')+loot+L('/30・爭奪 ','/30 · Win rate: ','/30・争奪率 ')+owlRate()+'%'
+ return value+L('　失誤 ','  Misses: ','　ミス ')+mistakes+'/'+limits[stage]
 }
 function win(){return stage>0&&stage<4&&mistakes<limits[stage]&&loot>=needed[stage]&&score>=goals[stage]&&(stage!==3||owlRate()>=70)}
 function ready(e){return e.y>=height*windTop()&&e.y<=height*windBottom()}
 function judge(e,dx,dy){
  let why=''
  if(stage===1){
- if(usedWave===e.wave)why='每波一顆'
- else if(e.berry!==BERRY_TYPES[order[loot%4]])why='味道不符'
+ if(usedWave===e.wave)why=L('每波一顆','One per wave','1波1個')
+ else if(e.berry!==BERRY_TYPES[order[loot%4]])why=L('味道不符','Wrong flavor','味が違う')
  }else if(stage===2){
- if(!ready(e))why=e.y<height*windTop()?'太早了':'太晚了'
- else if(e.wind*dx<=Math.abs(dy)*.65)why='逆風'
- }else if(e.owl!=='fall'||e.age<.10)why='尚未射落'
+ if(!ready(e))why=e.y<height*windTop()?L('太早了','Too early','早すぎる'):L('太晚了','Too late','遅すぎる')
+ else if(e.wind*dx<=Math.abs(dy)*.65)why=L('逆風','Against wind','逆風')
+ }else if(e.owl!=='fall'||e.age<.10)why=L('尚未射落','Shoot first','先に撃ち落とす')
  if(why){
  mistakes++;comboCount=comboWindowTimer=0;playHitSound();spawnJuice(e.x,e.y,'#cf4639',10)
  addFloatText(e.x,e.y,why+' ×','#ffb397',1)
@@ -830,7 +833,7 @@ function judge(e,dx,dy){
  return false
  }
  loot++;usedWave=e.wave
- if(stage===1&&loot%4===0){if(loot===16)phase9("四杯圓滿");recipe();addFloatText(e.x,e.y-36,'第 '+loot/4+' 杯','#ffe997',1)}
+ if(stage===1&&loot%4===0){if(loot===16)phase9(L("四杯圓滿","Four drinks complete","四杯完成"));recipe();addFloatText(e.x,e.y-36,L('第 ','Drink ','第 ')+loot/4+L(' 杯',' cups',' 杯'),'#ffe997',1)}
  return true
 }
 function challenge(){
@@ -863,23 +866,23 @@ function challenge(){
 function guidance(){
  if(stage===1){
  let line=order.map((n,i)=>(i===loot%4?'【':'')+flavorNames[flavorIds.indexOf(n)]+(i===loot%4?'】':'')).join(' · ')
- promptBar.textContent=usedWave===wave?'等下一波　'+line:line
+ promptBar.textContent=usedWave===wave?L('等下一波　','Next wave · ','次の波　')+line:line
  }else if(stage===2){
  ctx.save();ctx.fillStyle='#f9c84140';ctx.fillRect(0,height*windTop(),width,height*(windBottom()-windTop()))
  for(let y of [windTop(),windBottom()]){ctx.fillStyle='#643804';ctx.fillRect(0,height*y-2,width,5);ctx.fillStyle='#ffdf69';ctx.fillRect(0,height*y-1,width,3)}
  ctx.restore()
- promptBar.textContent=elapsed>=25?'疾風・依箭頭滑切':'果心入金帶再順風切'
- }else promptBar.textContent='點果射落・滑斬取果'
+ promptBar.textContent=elapsed>=25?L('疾風・依箭頭滑切','Gale · follow arrow','疾風・矢印方向に斬る'):L('果心入金帶再順風切','Slice in gold band with wind','金帯に入ったら風向きに斬る')
+ }else promptBar.textContent=L('點果射落・滑斬取果','Tap to shoot, swipe to slice','タップで落とし、スワイプで斬る')
 }
 
 const promptBar=document.getElementById("orderBar")
 const pick=document.getElementById('pick'),meter=document.getElementById('meter')
 function board(){
- pick.innerHTML='<strong>特 別 修 行</strong><div></div><button>返回道場</button>'
+ pick.innerHTML=L('<strong>特 別 修 行</strong><div></div><button>返回道場</button>','<strong>Special Trials</strong><div></div><button>Back to dojo</button>','<strong>特別修行</strong><div></div><button>道場へ戻る</button>')
  pick.lastChild.onclick=()=>pick.close()
  for(let i=1;i<4;i++){
  let a=document.createElement('button')
- a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+'</span><em>目標 '+goals[i]+' 分　'+(localStorage.getItem('pass9-'+i)?'已通關':localStorage.getItem('pass8-'+i)?'舊版通關':'挑戰')+(localStorage.getItem('trialBest8-'+i)?'　舊績 '+localStorage.getItem('trialBest8-'+i):'')+'　'+(i===3?45:35)+' 秒</em><small class="trial-s-target">'+(i===3?'S：零失誤・爭奪九成・精斬七成':'S：零失誤・'+sTrial[i]+' 果・精斬七成')+'</small>'
+ a.innerHTML='<canvas width="400" height="210"></canvas><b>'+names[i]+'</b><span>'+notes[i]+L('</span><em>目標 ','</span><em>Goal: ','</span><em>目標 ')+goals[i]+L(' 分　',' pts  ',' 点　')+(localStorage.getItem('pass9-'+i)?L('已通關','Cleared','クリア済み'):localStorage.getItem('pass8-'+i)?L('舊版通關','Cleared (old)','旧版クリア'):L('挑戰','Trial','挑戦'))+(localStorage.getItem('trialBest8-'+i)?L('　舊績 ','  Old best: ','　旧記録 ')+localStorage.getItem('trialBest8-'+i):'')+L('　',' · ','　')+(i===3?45:35)+L(' 秒</em><small class="trial-s-target">',' s</em><small class="trial-s-target">',' 秒</em><small class="trial-s-target">')+(i===3?L('S：零失誤・爭奪九成・精斬七成','S: 0 misses · 90% contests · 70% precise','S：ミス0・争奪90%・精密70%'):L('S：零失誤・','S: 0 misses · ','S：ミス0・')+sTrial[i]+L(' 果・精斬七成',' berries · 70% precise',' 個・精密70%'))+'</small>'
  let c=a.firstChild.getContext('2d');landscape(c,400,210,i);c.shadowColor="#ffeabc";c.shadowBlur=5;poke(c,i,200,103,85)
  a.onclick=()=>{practice=false;stage=i;pick.close();startGame()}
  pick.querySelector('div').append(a)
@@ -897,15 +900,15 @@ function frame(dt){
  }
  ctx.drawImage(backdrop,0,0,width,height);if(!prefs.low)sceneMotion(runTime)
  if(stage===3){ctx.fillStyle='#22143030';ctx.fillRect(0,0,width,height)}
- if(daily&&running){elapsed+=dt;meter.textContent=Math.ceil(45-elapsed)+' 秒・'+['精斬加分','連擊加倍','每果加分'][Number(dayKey.replaceAll('-',''))%3];if(elapsed>=45){entities=[];endGame()}return}
+ if(daily&&running){elapsed+=dt;meter.textContent=Math.ceil(45-elapsed)+L(' 秒・',' s · ',' 秒・')+[L('精斬加分','Precision bonus','精密斬り加点'),L('連擊加倍','Double combo','連撃2倍'),L('每果加分','Berry bonus','きのみ加点')][Number(dayKey.replaceAll('-',''))%3];if(elapsed>=45){entities=[];endGame()}return}
  if(!stage||!running)return
- if(stage===4){elapsed+=dt;promptBar.textContent=drinks[brewTarget][0]+'・'+(brewMatch()?grades[grade95()]:'選擇所需口味');meter.dataset.phase='調飲';meter.textContent=Math.max(0,Math.ceil(45-elapsed))+' 秒　'+progress();let v=computeFlavorProfile().sums,total=v.reduce((a,b)=>a+b,0)||1;brewHint.textContent=(brewMatch()?'精配 '+fine95[brewTarget]:drinks[brewTarget][2])+'　｜　'+flavorNames.map((n,i)=>n+Math.round(100*v[i]/total)+'%').join('・');brewFinish.disabled=slicedCount<4;if(elapsed>=45){entities=[];endGame()}return}
- elapsed+=dt;let ph=trialPhase();if(ph!==phaseSeen){phaseSeen=ph;meter.dataset.phase=['初式','變式','奧義'][ph]}
+ if(stage===4){elapsed+=dt;promptBar.textContent=drinks[brewTarget][0]+L('・',' · ','・')+(brewMatch()?grades[grade95()]:L('選擇所需口味','Choose target flavors','必要な味を選択'));meter.dataset.phase=L('調飲','Blending','調合');meter.textContent=Math.max(0,Math.ceil(45-elapsed))+L(' 秒　',' s  ',' 秒　')+progress();let v=computeFlavorProfile().sums,total=v.reduce((a,b)=>a+b,0)||1;brewHint.textContent=(brewMatch()?L('精配 ','Exact: ','精密配合 ')+fine95[brewTarget]:drinks[brewTarget][2])+L('　｜　','  ｜  ','　｜　')+flavorNames.map((n,i)=>n+Math.round(100*v[i]/total)+'%').join(L('・',' · ','・'));brewFinish.disabled=slicedCount<4;if(elapsed>=45){entities=[];endGame()}return}
+ elapsed+=dt;let ph=trialPhase();if(ph!==phaseSeen){phaseSeen=ph;meter.dataset.phase=[L('初式','Opening','初式'),L('變式','Variation','変式'),L('奧義','Secret Art','奥義')][ph]}
  ax=width*(stage===2?.5+.36*Math.sin(elapsed*1.35):stage===1?.5:.89)
  ay=height*(stage===2?.31:stage===1?.25:.36)+Math.sin(elapsed*3)*8
  let r=Math.min(105,height*(stage===3?.193:.145))
  ctx.save();ctx.shadowColor='#ffe4bc';ctx.shadowOffsetX=1;ctx.shadowOffsetY=1;ctx.shadowBlur=0;poke(ctx,stage,ax,ay,r,elapsed,stage===2?Math.cos(elapsed*1.35)>0:stage===3);ctx.restore()
- if(stage!==3)ink95();guidance();meter.textContent=(win()?'達標　':'')+Math.max(0,Math.ceil(trialDuration()-elapsed))+' 秒　'+progress()
+ if(stage!==3)ink95();guidance();meter.textContent=(win()?L('達標　','Goal met · ','達成　'):'')+Math.max(0,Math.ceil(trialDuration()-elapsed))+L(' 秒　',' s  ',' 秒　')+progress()
  if(!practice&&elapsed>=trialDuration()){entities=[];endGame()}else if(practice&&elapsed>=trialDuration()){entities=[];elapsed=0;mistakes=0;phaseSeen=-1;if(stage===3){loot=stolen=wave=owlOffered=score=perfect=slicedCount=maxCombo=0;slicedBerries=[];updateHud()}}
 }
 // Hanging fruit -> targeted shuriken tap -> separate swipe before the rival's arrow.
@@ -930,14 +933,15 @@ function owlMistake(e,msg){
 function owlTap(x,y){
  const e=entities.filter(e=>!e.sliced&&(e.owl==='hang'||e.owl==='fake')&&Math.hypot(x-e.x,y-e.y)<=e.radius*1.2).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];
  if(!e)return false;
- if(e.owl==='fake'){e.sliced=true;owlMistake(e,'誘餌');return true}
+ aimedShuriken.push({x0:width*.10,y0:height*.88,target:e,x:e.x,y:e.y,t:0,travel:.14,rot:0});
+ if(e.owl==='fake'){e.sliced=true;owlMistake(e,L('誘餌','Decoy','おとり'));return true}
  e.owl='fall';e.age=0;e.limit=e.releaseWindow;e.vy=height*.21;e.vx=(width*.4-e.x)*.17;e.vrot=1.1;
- skillUses++;playSliceSound(1,e.radius);addRing(e.x,e.y,e.radius*1.7);
+ skillUses++;playSliceSound(1,e.radius);
  return true;
 }
 function owlDraw(e,dt){
  e.age+=dt;
- if(e.age>=e.limit){if(e.owl!=='fake'){stolen++;addFloatText(e.x,e.y,'縫影！','#e3a6ff',.9);spawnJuice(e.x,e.y,'#c29aff',8)}return true}
+ if(e.age>=e.limit){if(e.owl!=='fake'){stolen++;addFloatText(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'),'#e3a6ff',.9);spawnJuice(e.x,e.y,'#c29aff',8)}return true}
  ctx.save();
  if(e.owl==='hang'||e.owl==='fake'){
   ctx.strokeStyle='#5a4226';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(e.x,e.y-e.radius);ctx.lineTo(e.x,e.y-e.radius-20);ctx.lineTo(e.x+19,e.y-e.radius-27);ctx.stroke();
@@ -951,17 +955,17 @@ function owlDraw(e,dt){
   let u=.78+.22*(e.age/e.limit);ctx.save();ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);ctx.rotate(Math.atan2(e.y-ay,e.x-ax));ctx.fillStyle='#ffedcb';ctx.fill(new Path2D('M4 0L-10 -5L-7 -1L-26 -1L-26 1L-7 1L-10 5Z'));ctx.restore()
  }
  ctx.fillStyle=fake?'#55515a':fall?'#143f4d':'#43294b';ctx.fillRect(e.x-24,e.y+e.radius+8,48,17);
- ctx.fillStyle='#ffebbf';ctx.font='12px Iansui,serif';ctx.textAlign='center';ctx.fillText(fake?'誘餌':fall?'滑斬':'點射',e.x,e.y+e.radius+21);ctx.restore();
+ ctx.fillStyle='#ffebbf';ctx.font=L('12px Iansui,serif','12px Iansui,serif','12px Yuji,Iansui,serif');ctx.textAlign='center';ctx.fillText(fake?L('誘餌','Decoy','おとり'):fall?L('滑斬','Swipe','斬る'):L('點射','Tap','撃つ'),e.x,e.y+e.radius+21);ctx.restore();
  return false;
 }
 function markFruit(e,dt){
  if(stage===3)return owlDraw(e,dt);
  e.age+=dt
- if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#183242';ctx.fillRect(-33,-e.radius-22,66,17);ctx.fillStyle='#ffe6b1';ctx.font='12px Iansui,serif';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
+ if(stage===4){ctx.save();ctx.translate(e.x,e.y);ctx.font=L('12px Iansui,serif','12px Iansui,serif','12px Yuji,Iansui,serif');let labelWidth=Math.max(66,ctx.measureText(berryLabel(e.berry)).width+12);ctx.fillStyle='#183242';ctx.fillRect(-labelWidth/2,-e.radius-22,labelWidth,17);ctx.fillStyle='#ffe6b1';ctx.textAlign='center';ctx.fillText(berryLabel(e.berry),0,-e.radius-9);ctx.restore();return false}
  if(stage===1&&e.age>1.33||stage===3&&e.age>1.33&&!e.shot)return true
  if(stage===3&&e.mark&&e.age>=e.limit){
  if(!prefs.low){ctx.save();ctx.strokeStyle='#ebc0ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.restore()}
- e.shot=true;e.mark=false;e.vy=height*1.25;e.vx=-90;e.vrot=9;stolen++;spawnJuice(e.x,e.y,'#c29aff',12);addFloatText(e.x,e.y,'縫影！','#dfb6ff');return false
+ e.shot=true;e.mark=false;e.vy=height*1.25;e.vx=-90;e.vrot=9;stolen++;spawnJuice(e.x,e.y,'#c29aff',12);addFloatText(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'),'#dfb6ff');return false
  }
  ctx.save();ctx.translate(e.x,e.y)
  if(stage===2){
@@ -974,7 +978,7 @@ function markFruit(e,dt){
  let col=stage===1?['#ff8369','#ffaddb','#b5df76','#9aeaff','#ffe06a'][e.berry.flavor.indexOf(1)]:stage===2?'#ffdc53':'#e3a6ff'
  ctx.strokeStyle='#211a31';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,e.radius+6,0,7);ctx.stroke();ctx.shadowColor=col;ctx.shadowBlur=4;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,e.radius+6,0,7);ctx.stroke()
  if(stage===1){
- ctx.fillStyle='#211932';ctx.fillRect(-17,-e.radius-29,34,23);ctx.fillStyle=col;ctx.font='bold 16px Iansui,serif';ctx.textAlign='center';ctx.fillText('辣甜澀苦酸'[e.berry.flavor.indexOf(1)],0,-e.radius-11)
+ ctx.fillStyle='#211932';ctx.fillRect(-31,-e.radius-29,62,23);ctx.fillStyle=col;ctx.font=L('bold 16px Iansui,serif','bold 16px Iansui,serif','bold 16px Yuji,Iansui,serif');ctx.textAlign='center';ctx.fillText(flavorNames[e.berry.flavor.indexOf(1)],0,-e.radius-11)
  }
  if(stage===3){
  let x=ax-e.x,y=ay-e.y,u=e.age/e.limit
@@ -988,7 +992,7 @@ function markFruit(e,dt){
 
  document.querySelectorAll('.fn-ninja-img').forEach((a,i)=>poke(a.getContext('2d'),i?4:0,200,200,i?168:198))
  function startGame() {
- streak=longest=freeze=0;level=-1;meter.textContent='';if(daily){dayKey=date95();seed95=Number(dayKey.replaceAll('-',''));meter.dataset.phase='每日'}
+ streak=longest=freeze=0;level=-1;meter.textContent='';if(daily){dayKey=date95();seed95=Number(dayKey.replaceAll('-',''));meter.dataset.phase=L('每日','Daily','日替わり')}
  runTime=perfect=errors=skillUses=0;phaseSeen=-1;cutBursts=[];currentDrink=null;mistakes=0;usedWave=-1;loot=0;if(stage===1)recipe();promptBar.hidden=!stage;brewFinish.hidden=brewHint.hidden=stage!==4;brewFinish.disabled=true;
  elapsed=loot=stolen=wave=owlOffered=0;isPointerDown=false;lastTime=0;
  
@@ -1022,7 +1026,7 @@ function markFruit(e,dt){
       gameOverOverlay.classList.add('hidden');
       coverTools.style.display = 'none';
       shurikenPP = MAX_SHURIKEN_PP;
-      shurikenEffects = [];
+      shurikenEffects = []; aimedShuriken = [];
       hud.style.display = 'flex';
       shurikenBtn.style.display=stage?'none':'inline-flex';
       comboBanner.style.opacity = '0';
@@ -1033,9 +1037,9 @@ function markFruit(e,dt){
       if (!running || gameOverPending) return;
       paused = !paused;brewFinish.hidden=brewHint.hidden=stage!==4||paused;
       if (paused) {
-        document.getElementById('pauseMode').textContent=(practice?'練習・':'')+names[stage]
-        document.getElementById('pauseScore').textContent = score+' 分　'+(stage?Math.ceil(trialDuration()-elapsed)+' 秒': '最高連擊 '+maxCombo)
-        document.getElementById('pauseTip').textContent=stage?progress()+'\n'+notes[stage]:'點右側的飛水手裡劍可一次切開樹果。切開蘋野果可補充一次。'
+        document.getElementById('pauseMode').textContent=(practice?L('練習・','Practice · ','練習・'):'')+names[stage]
+        document.getElementById('pauseScore').textContent = score+L(' 分　',' pts  ',' 点　')+(stage?Math.ceil(trialDuration()-elapsed)+L(' 秒',' s',' 秒'): L('最高連擊 ','Best combo: ','最高コンボ ')+maxCombo)
+        document.getElementById('pauseTip').textContent=stage?progress()+'\n'+notes[stage]:L('點右側的飛水手裡劍可一次切開樹果。切開蘋野果可補充一次。','Tap Water Shuriken to slice berries at once. Leppa Berry restores one PP.','右のみずしゅりけんを押すと一度に斬れる。ヒメリのみでPPを1回復。')
         
         pauseOverlay.classList.remove('hidden');
         isPointerDown = false;
@@ -1058,7 +1062,7 @@ function markFruit(e,dt){
       rings = [];
       floatTexts = [];
       slashPoints = [];
-      shurikenEffects = [];
+      shurikenEffects = []; aimedShuriken = [];
       comboCount = 0;
       comboTimer = 0;
       comboWindowTimer = 0;
@@ -1079,7 +1083,7 @@ function markFruit(e,dt){
       startOverlay.classList.remove('hidden');
     }
 
-    function endGame() {if(!running)return;if(stage===3)entities=[];brewFinish.hidden=brewHint.hidden=true;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
+    function endGame() {if(!running)return;if(stage===3)entities=[];aimedShuriken=[];sunnyTimer=0;brewFinish.hidden=brewHint.hidden=true;record9();document.getElementById('phase9').classList.remove('on');promptBar.hidden=true;
       running = false;
       paused = false;
       gameOverPending = false;
@@ -1090,7 +1094,7 @@ function markFruit(e,dt){
       meter.textContent='';
  const key=daily?'bn95day'+dayKey:'trialBest9-'+stage,previous=Number(localStorage.getItem(key)||0);
  const isNewBest = stage!==4&&score > (stage||daily?previous:bestScore);if(daily&&isNewBest)localStorage.setItem(key,score);
- document.querySelector('#gameOverOverlay h2').textContent=stage===4?(brewMatch()?grades[grade95()]+'・調飲成功':'調飲結束'):stage?(win()?'修行成功':mistakes>=limits[stage]?'失誤過多':'時間到'):'修行結束';
+ document.querySelector('#gameOverOverlay h2').textContent=stage===4?(brewMatch()?grades[grade95()]+L('・調飲成功',' · Blend complete','・調合成功'):L('調飲結束','Blending ended','調合終了')):stage?(win()?L('修行成功','Trial cleared','修行成功'):mistakes>=limits[stage]?L('失誤過多','Too many mistakes','ミス超過'):L('時間到','Time up','時間切れ')):L('修行結束','Training complete','修行終了');
  if(!practice&&stage>0&&stage<4&&win())localStorage.setItem('pass9-'+stage,'1')
  if(!practice&&stage>0&&stage<4&&isNewBest)localStorage.setItem(key,score)
  
@@ -1098,10 +1102,10 @@ function markFruit(e,dt){
         bestScore = score;
         localStorage.setItem('pokemonBerryBest', String(bestScore));
       }
-      document.getElementById('rankSeal').textContent=practice?'練':rank9();document.getElementById('finalScore').textContent = score;
-      document.getElementById('finalBest').textContent = daily?'今日最佳 '+Math.max(previous,score):stage===4?'目標・'+drinks[brewTarget][0]:stage?'目標 '+goals[stage]+'　最佳 '+Math.max(previous,score): `最高分：${bestScore}`;
-      document.getElementById('finalSliced').textContent = stage?progress(): `切開樹果：${slicedCount} 顆`;
-      document.getElementById('finalMaxCombo').textContent = practice?'練習不計紀錄':`連擊 ${maxCombo}・精斬 ${perfect}（${precision952()}%）`+(fresh?'・新藏 '+fresh:'');
+      document.getElementById('rankSeal').textContent=practice?L('練','P','練'):rank9();document.getElementById('finalScore').textContent = score;
+      document.getElementById('finalBest').textContent = daily?L('今日最佳 ','Today best: ','今日の最高 ')+Math.max(previous,score):stage===4?L('目標・','Goal · ','目標・')+drinks[brewTarget][0]:stage?L('目標 ','Goal: ','目標 ')+goals[stage]+L('　最佳 ','  Best: ','　最高 ')+Math.max(previous,score): L(`最高分：${bestScore}`,`Best: ${bestScore}`,`最高得点：${bestScore}`);
+      document.getElementById('finalSliced').textContent = stage?progress(): L(`切開樹果：${slicedCount} 顆`,`Berries sliced: ${slicedCount} berries`,`斬ったきのみ：${slicedCount} 個`);
+      document.getElementById('finalMaxCombo').textContent = practice?L('練習不計紀錄','Practice · unranked','練習は記録対象外'):L(`連擊 ${maxCombo}・精斬 ${perfect}（${precision952()}%）`,`Combo: ${maxCombo} · Precise: ${perfect} (${precision952()}%)`,`連撃 ${maxCombo}・精密斬り ${perfect}（${precision952()}%）`)+(fresh?L('・新藏 ',' · New: ','・新登録 ')+fresh:'');
       const rankTarget=document.getElementById('rankTarget952');rankTarget.textContent=rankTarget952();rankTarget.hidden=!rankTarget.textContent;
       document.getElementById('newBestBadge').style.display = !practice&&isNewBest ? 'inline-block' : 'none';
       gameOverOverlay.classList.remove('hidden');
@@ -1110,7 +1114,7 @@ function markFruit(e,dt){
 
     function computeFlavorProfile() {
       // 順序對應五角星頂點（上起順時針）：辣、甜、澀、苦、酸
-      const labels = ['辣', '甜', '澀', '苦', '酸'];
+      const labels = [L('辣','Spicy','からい'), L('甜','Sweet','あまい'), L('澀','Dry','しぶい'), L('苦','Bitter','にがい'), L('酸','Sour','すっぱい')];
       const sums = [0, 0, 0, 0, 0];
       for (const b of slicedBerries) {
         const f = b.flavor || [0, 0, 0, 0, 0];
@@ -1118,12 +1122,12 @@ function markFruit(e,dt){
       }
       const maxVal = Math.max(...sums, 0);
       const norm = maxVal > 0 ? sums.map(v => v / maxVal) : [0, 0, 0, 0, 0];
-      let dominantText = '尚無樹果紀錄';
+      let dominantText = L('尚無樹果紀錄','No berries recorded','きのみの記録なし');
       let dominantColor = '#d4b483';
       const palette = ['#ff6b4a', '#ff9ebb', '#74c655', '#9b72cf', '#ffd43b'];
       if (maxVal > 0) {
         const maxIdx = sums.indexOf(maxVal);
-        dominantText = sums.filter(v=>Math.abs(v-maxVal)<1e-8).length>1?'多味調和樹果汁':`偏「${labels[maxIdx]}味」樹果汁`;
+        dominantText = sums.filter(v=>Math.abs(v-maxVal)<1e-8).length>1?L('多味調和樹果汁','Mixed berry juice','五味調和きのみジュース'):L(`偏「${labels[maxIdx]}味」樹果汁`,`${labels[maxIdx]} berry juice`,`「${labels[maxIdx]}」寄りのきのみジュース`);
         dominantColor = palette[maxIdx];
       }
       return { labels, sums, norm, dominantText, dominantColor, hasData: maxVal > 0 };
@@ -1163,7 +1167,7 @@ function markFruit(e,dt){
       });
 
       // 軸線與標籤
-      c.font = '400 13px Iansui,serif';
+      c.font = L('400 13px Iansui,serif','400 13px Iansui,serif','400 13px Yuji,Iansui,serif');
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       for (let i = 0; i < 5; i++) {
@@ -1267,9 +1271,9 @@ function markFruit(e,dt){
         ? slicedBerries[slicedBerries.length - 1].juice
         : '#d4b483';
       const label=document.getElementById('juiceLabel'),state=document.getElementById('brewState')
-      document.getElementById('course').textContent=daily?'每日修行 '+dayKey:stage===4?'調飲道場':practice?'練習・'+names[stage]:stage?'特別修行・'+names[stage]:'經典道場'
-      document.getElementById('flavorSummary').innerHTML=profile.hasData?profile.labels.map((v,i)=>'<span>'+v+Math.round(profile.sums[i]/profile.sums.reduce((a,b)=>a+b,0)*100)+'%</span>').join(''):'尚無風味'
-      label.textContent=currentDrink!==null?drinks[currentDrink][0]:stage===1&&win()?'苦甜月露':profile.hasData?profile.dominantText:'尚未切開樹果'
+      document.getElementById('course').textContent=daily?L('每日修行 ','Daily training ','日替わり修行 ')+dayKey:stage===4?L('調飲道場','Blending dojo','調合道場'):practice?L('練習・','Practice · ','練習・')+names[stage]:stage?L('特別修行・','Trials · ','特別修行・')+names[stage]:L('經典道場','Classic dojo','通常道場')
+      document.getElementById('flavorSummary').innerHTML=profile.hasData?profile.labels.map((v,i)=>'<span>'+v+(locale==='en'?' ':'')+Math.round(profile.sums[i]/profile.sums.reduce((a,b)=>a+b,0)*100)+'%</span>').join(''):L('尚無風味','No flavor','味なし')
+      label.textContent=currentDrink!==null?drinks[currentDrink][0]:stage===1&&win()?L('苦甜月露','Moonlit Nectar','苦甘月露'):profile.hasData?profile.dominantText:L('尚未切開樹果','No berries sliced','まだきのみを斬っていない')
       const v=document.getElementById('vista'),vc=v.getContext('2d')
       vc.save();vc.translate(-325,0);landscape(vc,1300,650,stage===4?0:stage);vc.restore()
       const started=performance.now()
@@ -1290,7 +1294,7 @@ function markFruit(e,dt){
         drawFlavorRadar(profile, t);
 
         const isBrewing=profile.hasData&&performance.now()-started<2400
-        const txt=profile.hasData?(isBrewing?'調製中':'壺壺特調'):'等待樹果'
+        const txt=profile.hasData?(isBrewing?L('調製中','Blending','調合中'):L('壺壺特調','Shuckle’s blend','ツボツボ特製')):L('等待樹果','Awaiting berries','きのみ待ち')
         if(state.textContent!==txt)state.textContent=txt
         const neckTilt = isBrewing ? Math.sin(t * 9) * 0.22 : Math.sin(t * 2.2) * 0.04;
         const bob = isBrewing ? Math.abs(Math.sin(t * 9)) * -6 : Math.sin(t * 2.2) * 3.5;
@@ -1333,7 +1337,7 @@ function markFruit(e,dt){
       tabHazards.setAttribute('aria-selected', String(!isBerry));
       pageBerries.classList.toggle('active', isBerry);
       document.querySelector("#turns").hidden=!isBerry;pageHazards.classList.toggle('active', !isBerry);
-      dexHint.textContent = isBerry ? '' : '避開這三隻';
+      dexHint.textContent = isBerry ? '' : L('避開這三隻','Avoid these three','この3匹を避ける');
     }
     tabBerries.addEventListener('click', () => switchDexTab('berries'));
     tabHazards.addEventListener('click', () => switchDexTab('hazards'));
@@ -1364,7 +1368,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
     });
 
-    function spawnWave() {wave++;let lv=tier();if(level!==lv){level=lv;phase9(['初傳','中傳','奧傳','皆傳','無雙'][lv])}if(lv>=2&&wave%7===0)phase9('果雨');
+    function spawnWave() {wave++;let lv=tier();if(level!==lv){level=lv;phase9([L('初傳','Novice','初伝'),L('中傳','Intermediate','中伝'),L('奧傳','Advanced','奥伝'),L('皆傳','Mastery','皆伝'),L('無雙','Peerless','無双')][lv])}if(lv>=2&&wave%7===0)phase9(L('果雨','Berry Rain','きのみの雨'));
       const difficulty = [.16,.5,.78,.94,1][lv];
       const count = (lv>=2&&wave%7===0?1:0)+2 + Math.floor(random95() * (2 + Math.round(difficulty * 2)));
       for (let i = 0; i < count; i++) {
@@ -1506,7 +1510,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         localStorage.setItem('pokemonBerryBest', String(bestScore));
       }
       bumpScore();
-      showCombo(cleared > 0 ? `💧 飛水手裡劍！清除 ${cleared} 顆樹果！` : '💧 飛水手裡劍！');
+      showCombo(cleared > 0 ? L(`💧 飛水手裡劍！清除 ${cleared} 顆樹果！`,`💧 Water Shuriken! Cleared ${cleared} berries!`,`💧 みずしゅりけん！ ${cleared} 個のきのみ！`) : L('💧 飛水手裡劍！','💧 Water Shuriken!','💧 みずしゅりけん！'));
       updateHud();
     }
     if (shurikenBtn) {
@@ -1522,33 +1526,33 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       for (const e of entities) {
         if (e.sliced||e.shot) continue;
         if (segCircleHit(x1, y1, x2, y2, e.x, e.y, e.radius * 1.18)) {
-          if(stage===3&&e.owl!=='fall'){owlMistake(e,e.owl==='fake'?'誘餌':'先點射');if(e.owl==='fake')e.sliced=true;if(!running)return;continue}
+          if(stage===3&&e.owl!=='fall'){owlMistake(e,e.owl==='fake'?L('誘餌','Decoy','おとり'):L('先點射','Tap first','先に撃つ'));if(e.owl==='fake')e.sliced=true;if(!running)return;continue}
           if(stage===3&&e.age<.10)continue;
           e.sliced = true;
           if(stage&&stage!==4&&!judge(e,x2-x1,y2-y1)){streak=0;if(!running)return;continue}
           if(e.kind!=='berry')streak=0;
           if (e.kind === 'applin') {
-            loseLife(e.x, e.y, '啃果蟲使用蟲撲！ -1 HP');
+            loseLife(e.x, e.y, L('啃果蟲使用蟲撲！ -1 HP','Applin used Pounce! -1 HP','カジッチュのとびつく！ -1 HP'));
           } else if (e.kind === 'bounsweet') {
             applinBoostTimer = daily?0:6.0;
             sweetScentTimer = 2.6;
             shakeTime = 0.18;
             playHitSound();
-            showCombo(daily?'甜甜香氣・連擊中斷':'甜竹竹使用甜甜香氣！大量啃果蟲湧現 6 秒！');if(daily)comboCount=comboWindowTimer=0;
+            showCombo(daily?L('甜甜香氣・連擊中斷','Sweet Scent · combo broken','あまいかおり・連撃中断'):L('甜竹竹使用甜甜香氣！大量啃果蟲湧現 6 秒！','Bounsweet used Sweet Scent! More Applin for 6s!','アマカジのあまいかおり！ 6秒間カジッチュ増加！'));if(daily)comboCount=comboWindowTimer=0;
             spawnJuice(e.x, e.y, '#ff85b3', 24);
             addRing(e.x, e.y, 85);
             addRing(e.x, e.y, 145);
-            addFloatText(e.x, e.y - 20, '🌸 甜甜香氣！', '#ff9ec4', 1.18);
+            addFloatText(e.x, e.y - 20, L('🌸 甜甜香氣！','🌸 Sweet Scent!','🌸 あまいかおり！'), '#ff9ec4', 1.18);
           } else if (e.kind === 'cherubi') {
             flashbangAlpha = 0;
-            sunnyTimer = 6;
+            sunnyTimer = 2.2;
             playHitSound();
-            showCombo('☀️ 大晴天・樹果加速 6 秒！');
+            showCombo(L('☀️ 大晴天・視線干擾！','☀️ Sunny Day · obscured vision!','☀️ にほんばれ・視界妨害！'));
             spawnJuice(e.x, e.y, '#ffd4e5', 16);
-            addFloatText(e.x, e.y - 20, '☀️ 使用大晴天！', '#fff3a1', 1.22);
+            addFloatText(e.x, e.y - 20, L('☀️ 使用大晴天！','☀️ Sunny Day!','☀️ にほんばれ！'), '#fff3a1', 1.22);
           } else {
             const b = e.berry;
-            const exact=accurate(e,x1,y1,x2,y2);if(!exact)streak=0;if(exact){longest=Math.max(longest,++streak);if(prefs.buzz)navigator.vibrate?.(12);if(!stage&&!daily&&!prefs.low)freeze=.021;perfect++;cutBursts.push({x:e.x,y:e.y,a:Math.atan2(y2-y1,x2-x1),t:0,c:['#ff6640','#ffb1cb','#b6d27c','#b9a0ed','#ffde61'][b.flavor.indexOf(Math.max(...b.flavor))]});addFloatText(e.x,e.y-26,'精斬','#fff2b0',1.05);playPerfect9()}
+            const exact=accurate(e,x1,y1,x2,y2);if(!exact)streak=0;if(exact){longest=Math.max(longest,++streak);if(prefs.buzz)navigator.vibrate?.(12);if(!stage&&!daily&&!prefs.low)freeze=.021;perfect++;cutBursts.push({x:e.x,y:e.y,a:Math.atan2(y2-y1,x2-x1),t:0,c:['#ff6640','#ffb1cb','#b6d27c','#b9a0ed','#ffde61'][b.flavor.indexOf(Math.max(...b.flavor))]});addFloatText(e.x,e.y-26,L('精斬','Precise','精密斬り'),'#fff2b0',1.05);playPerfect9()}
             slicedCount += 1;
             slicedBerries.push(b);
             if (comboWindowTimer <= 0) {
@@ -1565,13 +1569,13 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
             if (b.heal > 0 && lives < 3) {
               lives = Math.min(3, lives + b.heal);
               playHealSound();
-              showCombo('文柚果 +1 HP！');
+              showCombo(L('文柚果 +1 HP！','Sitrus Berry +1 HP!','オボンのみ +1 HP！'));
               addFloatText(e.x, e.y - 26, '+1 HP', '#8ce99a', 1.2);
             } else if (b.pp && b.pp > 0) {
               if (shurikenPP < MAX_SHURIKEN_PP) {
                 shurikenPP = Math.min(MAX_SHURIKEN_PP, shurikenPP + b.pp);
                 playHealSound();
-                showCombo('蘋野果 +1 PP！');
+                showCombo(L('蘋野果 +1 PP！','Leppa Berry +1 PP!','ヒメリのみ +1 PP！'));
                 addFloatText(e.x, e.y - 26, '+1 PP', '#74d7ff', 1.2);
               } else {
                 playSliceSound(comboCount,b.radius);
@@ -1579,7 +1583,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
             } else {
               playSliceSound(comboCount,b.radius);
               if (comboCount >= 3) {
-                showCombo(`${b.name} ${comboCount} 連擊！`);
+                showCombo(L(`${b.name} ${comboCount} 連擊！`,`${b.name} ${comboCount} combo!`,`${b.name} ${comboCount} 連撃！`));
               }
             }
             addFloatText(e.x, e.y, `+${gained}`, comboBonus > 0 ? '#ffe066' : '#fff7d1', comboBonus > 0 ? 1.18 : 1);
@@ -1711,7 +1715,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
       }
 
       if (running && !paused && !gameOverPending) {
-        spawnTimer -= dt*(sunnyTimer>0&&!stage&&!daily?1.15:1);
+        spawnTimer -= dt;
         if (spawnTimer <= 0) {
           if(stage)challenge();else spawnWave();
           spawnTimer = stage?(stage===4?1.12:stage===2?(elapsed>=25?.63:.93):stage===1?1.37:[1.38,1.30,1.40][trialPhase()]):[1.32,1.02,.88,.76,.69][tier()] + (wave%7===0?.19:0);
@@ -1726,19 +1730,14 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         }
       }
 
-      if(sunnyTimer>0&&running&&!stage){
-       ctx.save();const x=width*.82,y=height*.22,r=Math.min(28,height*.075);
-       ctx.globalAlpha=prefs.dim?.5:.78;ctx.fillStyle='#c54c31';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
-       ctx.strokeStyle='#f5cc79';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke();ctx.restore();
-       if(!paused)sunnyTimer=Math.max(0,sunnyTimer-dt);
-      }
-      const sunStatus=document.getElementById('sunStatus');sunStatus.hidden=!(running&&!stage&&sunnyTimer>0);if(!sunStatus.hidden)sunStatus.textContent='大晴天 '+Math.ceil(sunnyTimer)+' 秒';
+      if(sunnyTimer>0&&running&&!stage&&!paused) sunnyTimer=Math.max(0,sunnyTimer-dt);
+      const sunStatus=document.getElementById('sunStatus');sunStatus.hidden=!(running&&!stage&&sunnyTimer>0);if(!sunStatus.hidden)sunStatus.textContent=L('大晴天 ','Sunny Day ','にほんばれ ')+Math.ceil(sunnyTimer)+L(' 秒',' s',' 秒');
       const gravity = height * 0.92;
 
       for (let i = entities.length - 1; i >= 0; i--) {
         const e = entities[i];
         if (e.sliced) { entities.splice(i, 1); continue; }
-        const fruitDt=simDt*(sunnyTimer>0&&!stage&&e.kind==='berry'?1.2:1);
+        const fruitDt=simDt;
         if(stage!==3||e.owl==='fall'){
          e.vy += gravity * fruitDt;
          e.x += e.vx * fruitDt;
@@ -1772,7 +1771,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
 
         if (!paused && e.y > height + 90 && e.vy > 0) {
           if (!stage && running && e.kind === 'berry') {
-            loseLife(e.x, height - 10, `漏掉${e.berry.name}！ -1 HP`);
+            loseLife(e.x, height - 10, L(`漏掉${e.berry.name}！ -1 HP`,`Missed ${e.berry.name}! -1 HP`,`逃した：${e.berry.name}！ -1 HP`));
           }
           entities.splice(i, 1);
         }
@@ -1843,7 +1842,7 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         const a = Math.min(1, ft.life / (ft.maxLife * 0.55));
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.font = `400 ${Math.round(22 * ft.scale)}px Iansui,serif`;
+        ctx.font = L(`400 ${Math.round(22 * ft.scale)}px Iansui,serif`,`400 ${Math.round(22 * ft.scale)}px Iansui,serif`,`400 ${Math.round(22 * ft.scale)}px Yuji,Iansui,serif`);
         ctx.textAlign = 'center';
         ctx.lineWidth = 4;
         ctx.strokeStyle = 'rgba(28, 12, 4, 0.88)';
@@ -1885,6 +1884,29 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Aimed Water Shuriken: visible curved flight, spinning blade, water trail and impact.
+      for(let i=aimedShuriken.length-1;i>=0;i--){
+        const s=aimedShuriken[i];s.t+=simDt;
+        if(s.t>=s.travel+.23){aimedShuriken.splice(i,1);continue}
+        const u=Math.min(1,s.t/s.travel),tx=s.target.x,ty=s.target.y;
+        const x=s.x0+(tx-s.x0)*u,y=s.y0+(ty-s.y0)*u-height*.10*Math.sin(Math.PI*u);
+        ctx.save();
+        if(u<1){
+          const tail=Math.max(0,u-.33),px=s.x0+(tx-s.x0)*tail,py=s.y0+(ty-s.y0)*tail-height*.10*Math.sin(Math.PI*tail);
+          ctx.lineCap='round';ctx.strokeStyle='#196580';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();
+          ctx.strokeStyle='#bdebf1';ctx.lineWidth=4;ctx.stroke();
+          ctx.translate(x,y);ctx.rotate(s.t*34);let radius=Math.max(18,Math.min(30,height*.065));
+          ctx.fillStyle='#73d5e8';ctx.strokeStyle='#f4f0c9';ctx.lineWidth=2.5;ctx.beginPath();
+          for(let k=0;k<8;k++){let a=k*Math.PI/4,r=k%2?radius*.30:radius;let xx=Math.cos(a)*r,yy=Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}
+          ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#1a657e';ctx.beginPath();ctx.arc(0,0,radius*.23,0,7);ctx.fill();ctx.stroke();
+        }else{
+          if(!s.hit){s.hit=true;s.x=tx;s.y=ty}
+          const f=(s.t-s.travel)/.23;ctx.globalAlpha=Math.max(0,1-f);ctx.translate(s.x,s.y);ctx.strokeStyle='#cff6ef';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,9+f*40,0,7);ctx.stroke();
+          if(!prefs.low){ctx.fillStyle='#90d8e7';for(let k=0;k<8;k++){let a=k*Math.PI/4;ctx.beginPath();ctx.ellipse(Math.cos(a)*(12+f*52),Math.sin(a)*(12+f*52),4,2,a,0,7);ctx.fill()}}
         }
         ctx.restore();
       }
@@ -1980,6 +2002,17 @@ window.addEventListener('resize',()=>{if(innerHeight>innerWidth&&running&&!pause
         ctx.restore();
       }
 
+      // Sunny Day: sustained warm glare, smooth onset and recovery; never changes physics.
+      if(sunnyTimer>0&&running&&!stage){
+        const fade=Math.min(1,(2.2-sunnyTimer)/.16,sunnyTimer/.48);
+        const opacity=(prefs.dim?.34:.87)*Math.max(0,fade);
+        ctx.save();const sun=ctx.createRadialGradient(width*.58,height*.25,0,width*.58,height*.25,Math.hypot(width,height)*.72);
+        sun.addColorStop(0,'rgba(255,249,218,'+opacity+')');
+        sun.addColorStop(.55,'rgba(255,243,199,'+(opacity*.90)+')');
+        sun.addColorStop(1,'rgba(255,229,174,'+(opacity*.85)+')');
+        ctx.fillStyle=sun;ctx.fillRect(0,0,width,height);ctx.restore();
+      }
+
       if (flashAlpha > 0 && !paused) {
         ctx.fillStyle = `rgba(255, 60, 60, ${flashAlpha})`;
         ctx.fillRect(0, 0, width, height);
@@ -1999,3 +2032,153 @@ resizeCanvas();renderCoverIcons();
 
     requestAnimationFrame(loop);
   
+
+function refreshLocalizedGame(){
+BERRY_TYPES[0].name=L('櫻子果','Cheri Berry','クラボのみ');
+BERRY_TYPES[1].name=L('蘋野果','Leppa Berry','ヒメリのみ');
+BERRY_TYPES[2].name=L('莓莓果','Rawst Berry','チーゴのみ');
+BERRY_TYPES[3].name=L('零餘果','Chesto Berry','カゴのみ');
+BERRY_TYPES[4].name=L('木子果','Lum Berry','ラムのみ');
+BERRY_TYPES[5].name=L('桃桃果','Pecha Berry','モモンのみ');
+BERRY_TYPES[6].name=L('利木果','Aspear Berry','ナナシのみ');
+BERRY_TYPES[7].name=L('莓榴果','Tamato Berry','マトマのみ');
+BERRY_TYPES[8].name=L('橙橙果','Oran Berry','オレンのみ');
+BERRY_TYPES[9].name=L('文柚果','Sitrus Berry','オボンのみ');
+BERRY_TYPES[10].name=L('凰梨果','Pinap Berry','パイルのみ');
+BERRY_TYPES[11].name=L('金枕果','Durin Berry','ドリのみ');
+BERRY_TYPES[12].name=L('玉黍果','Cornn Berry','モコシのみ');
+BERRY_TYPES[13].name=L('樂芭果','Aguav Berry','バンジのみ');
+BERRY_TYPES[14].name=L('異奇果','Wiki Berry','ウイのみ');
+BERRY_TYPES[15].name=L('椰木果','Pamtre Berry','シーヤのみ');
+BERRY_TYPES[16].name=L('福祿果','Payapa Berry','ウタンのみ');
+BERRY_TYPES[17].name=L('番荔果','Yache Berry','ヤチェのみ');
+BERRY_TYPES[18].name=L('西梨果','Wepear Berry','セシナのみ');
+drinks[0][0]=L('苦甜月露','Moonlit Nectar','苦甘月露');
+drinks[0][2]=L('甜苦各占至少三成，其他味少','Sweet and Bitter ≥30% each; other flavors ≤25%','甘さ・苦さが各30%以上、他は合計25%以下');
+drinks[1][0]=L('紅蓮烈飲','Crimson Lotus','紅蓮の烈飲');
+drinks[1][2]=L('辣味至少六成','Spicy ≥60%','辛さ60%以上');
+drinks[2][0]=L('青嵐清露','Verdant Mist','青嵐の清露');
+drinks[2][2]=L('澀酸合計至少七成','Dry + Sour ≥70%','渋さ・酸味が合計70%以上');
+drinks[3][0]=L('五味錦釀','Fivefold Brocade','五味錦醸');
+drinks[3][2]=L('五味差距在一成以內','All five flavors within 10%','五味の差が10%以内');
+drinks[4][0]=L('南國蜜露','Tropical Honeydew','南国の蜜露');
+drinks[4][2]=L('甜味至少六成','Sweet ≥60%','甘さ60%以上');
+drinks[5][0]=L('幽月秘釀','Secret Moonbrew','幽月の秘醸');
+drinks[5][2]=L('苦酸合計八成，且兩味相近','Bitter + Sour ≥80%, with similar shares','苦さ・酸味が合計80%以上で同程度');
+drinks[6][0]=L('露草青飲','Dayflower Dew','露草の青飲');
+drinks[6][2]=L('澀味至少六成','Dry ≥60%','渋さ60%以上');
+drinks[7][0]=L('雪浪酸飲','Snowwave Tonic','雪浪の酸飲');
+drinks[7][2]=L('酸味至少六成','Sour ≥60%','酸味60%以上');
+drinks[8][0]=L('墨雨苦茶','Ink Rain Tea','墨雨の苦茶');
+drinks[8][2]=L('苦味至少六成','Bitter ≥60%','苦さ60%以上');
+drinks[9][0]=L('山海百果','Mountain & Sea','山海百果');
+drinks[9][2]=L('使用至少八種不同樹果','At least 8 different berries','8種類以上のきのみ');
+drinks[10][0]=L('風花果釀','Windflower Brew','風花の果醸');
+drinks[10][2]=L('切開至少四顆樹果','Slice at least 4 berries','きのみを4個以上斬る');
+medals[0][0]=L('初斬','First Cut','初斬り');
+medals[0][1]=L('完成首次切果','Slice your first berry','初めてきのみを斬る');
+medals[1][0]=L('十果','Ten Fruits','十果');
+medals[1][1]=L('切果十顆','Slice 10 berries','きのみを10個斬る');
+medals[2][0]=L('百果','Hundred Fruits','百果');
+medals[2][1]=L('單局百顆','Slice 100 in one run','1回で100個斬る');
+medals[3][0]=L('三連','Triple','三連');
+medals[3][1]=L('三連擊','3-hit combo','3連撃');
+medals[4][0]=L('五連','Fivefold','五連');
+medals[4][1]=L('五連擊','5-hit combo','5連撃');
+medals[5][0]=L('十連','Tenfold','十連');
+medals[5][1]=L('十連擊','10-hit combo','10連撃');
+medals[6][0]=L('無傷','Untouched','無傷');
+medals[6][1]=L('經典千分且未失手','1,000 classic points without a miss','通常で1000点・ミスなし');
+medals[7][0]=L('千分','Thousand','千点');
+medals[7][1]=L('經典千分','1,000 classic points','通常で1000点');
+medals[8][0]=L('五千','Five Thousand','五千');
+medals[8][1]=L('經典五千分','5,000 classic points','通常で5000点');
+medals[9][0]=L('萬分','Myriad','万点');
+medals[9][1]=L('經典萬分','10,000 classic points','通常で10000点');
+medals[10][0]=L('居合','Iaido','居合');
+medals[10][1]=L('十次精準斬','10 precise cuts','精密斬り10回');
+medals[11][0]=L('飛水','Water Blade','飛水');
+medals[11][1]=L('使用手裡劍','Use a shuriken','手裏剣を使う');
+medals[12][0]=L('純刀','Pure Blade','純刀');
+medals[12][1]=L('經典兩千分且未使用手裡劍','2,000 classic points without shuriken','通常で手裏剣なし2000点');
+medals[13][0]=L('長修','Long Training','長修');
+medals[13][1]=L('經典三分鐘','3 minutes in classic','通常で3分間');
+medals[14][0]=L('月露','Moon Dew','月露');
+medals[14][1]=L('完成第一關','Clear trial 1','第一試練をクリア');
+medals[15][0]=L('南海','Southern Sea','南海');
+medals[15][1]=L('完成第二關','Clear trial 2','第二試練をクリア');
+medals[16][0]=L('秋射','Autumn Shot','秋射');
+medals[16][1]=L('完成第三關','Clear trial 3','第三試練をクリア');
+medals[17][0]=L('月下無誤','Flawless Moon','月下無誤');
+medals[17][1]=L('第一關零失誤通關','Clear trial 1 with no mistakes','第一試練をノーミスでクリア');
+medals[18][0]=L('凌風無誤','Flawless Wind','凌風無誤');
+medals[18][1]=L('第二關零失誤通關','Clear trial 2 with no mistakes','第二試練をノーミスでクリア');
+medals[19][0]=L('破影無誤','Flawless Shadow','破影無誤');
+medals[19][1]=L('第三關零失誤通關','Clear trial 3 with no mistakes','第三試練をノーミスでクリア');
+medals[20][0]=L('皆傳','Mastery','皆伝');
+medals[20][1]=L('取得 S 級','Earn rank S','Sランクを獲得');
+medals[21][0]=L('珍釀','Rare Brews','珍醸');
+medals[21][1]=L('收藏五款飲品','Collect 5 drinks','飲料を5種類集める');
+medals[22][0]=L('調飲師','Brewmaster','調合師');
+medals[22][1]=L('收藏十款飲品','Collect 10 drinks','飲料を10種類集める');
+medals[23][0]=L('三道皆傳','Triple Mastery','三道皆伝');
+medals[23][1]=L('三關皆獲 S 級','Rank S in all 3 trials','全3試練でSランク');
+medals[24][0]=L('酸梅之道','Way of the Sour Plum','酸梅の道');
+medals[24][1]=L('極品雪浪酸飲','Master Snowwave Tonic','極品の雪浪の酸飲');
+medals[25][0]=L('五味皆傳','Fivefold Mastery','五味皆伝');
+medals[25][1]=L('五款單味極品','Master all 5 single-flavor drinks','単味飲料5種を極品にする');
+medals[26][0]=L('一閃','Flash Blade','一閃');
+medals[26][1]=L('連續十次精斬','10 precise cuts in a row','精密斬り10回連続');
+medals[27][0]=L('忍者的自尊','Ninja Pride','忍者の誇り');
+medals[27][1]=L('經典五千分不用手裡劍','5,000 classic points without shuriken','通常で手裏剣なし5000点');
+medals[28][0]=L('壺中天地','World in a Pot','壺中天地');
+medals[28][1]=L('十一款極品','Master all 11 drinks','全11種を極品にする');
+medals[29][0]=L('十九果物語','Tale of 19 Berries','十九果物語');
+medals[29][1]=L('單局切開十九種樹果','Slice all 19 berry types in one run','1回で19種類のきのみを斬る');
+flavorNames[0]=L('辣','Spicy','辛');
+flavorNames[1]=L('甜','Sweet','甘');
+flavorNames[2]=L('澀','Dry','渋');
+flavorNames[3]=L('苦','Bitter','苦');
+flavorNames[4]=L('酸','Sour','酸');
+names[0]=L('經典修行','Classic','通常修行');
+names[1]=L('脫殼忍者','Shedinja','ヌケニン');
+names[2]=L('熱帶龍','Tropius','トロピウス');
+names[3]=L('狙射樹梟','Decidueye','ジュナイパー');
+names[4]=L('調飲修行','Blending','調合修行');
+notes[1]=L('按上方配方每波取一果，四果一杯。四種配方輪替，調滿四杯，誤切四次失敗。','Match the recipe: one berry per wave. Make four drinks of four berries each. Four mistakes end the trial.','上のレシピに従い、1波に1個。4個で1杯、4杯を調合。ミス4回で失敗。');
+notes[2]=L('果心入金帶順風切。風向與風帶會變，末段俯衝。成功二十四果，誤切六次失敗。','Slice with the wind when the berry center enters the gold band. Wind shifts; berries dive at the end. 24 hits, fewer than 6 mistakes.','きのみの中心が金の帯に入ったら風向きに斬る。風向きと帯が変化し終盤は急降下。24個成功、ミス6回で失敗。');
+notes[3]=L('點樹梢樹果發射手裡劍，落下後另滑斬。避開虛圈誘餌；取三十果、爭奪七成。五次失誤失敗。','Tap berries to shoot them down, then swipe as they fall. Avoid decoys. Get 30 berries and win 70% of contests; 5 mistakes end the trial.','枝のきのみをタップして撃ち落とし、落下中に斬る。偽物を避け、30個・争奪率70%を達成。ミス5回で失敗。');
+notes[4]=L('自由選果，不扣生命；切滿四果即可調製。','Choose freely; no life loss. Blend after 4 berries.','自由にきのみを選ぶ。ライフ減少なし、4個から調合可能。');
+grades[0]=L('未成','Incomplete','未完成');
+grades[1]=L('普通','Standard','普通');
+grades[2]=L('上品','Fine','上品');
+grades[3]=L('特上','Great','特上');
+grades[4]=L('極品','Master','極品');
+fine95[0]=L('甜苦各40%以上，差距不超過12%','Sweet & Bitter ≥40% each, gap ≤12%','甘さ・苦さが各40%以上、差12%以内');
+fine95[1]=L('辣至少80%','Spicy ≥80%','辛さ80%以上');
+fine95[2]=L('澀酸各至少40%','Dry & Sour ≥40% each','渋さ・酸味が各40%以上');
+fine95[3]=L('五味差距不超過6%','Five flavors within 6%','五味の差6%以内');
+fine95[4]=L('甜至少80%','Sweet ≥80%','甘さ80%以上');
+fine95[5]=L('苦酸各至少43%','Bitter & Sour ≥43% each','苦さ・酸味が各43%以上');
+fine95[6]=L('澀至少80%','Dry ≥80%','渋さ80%以上');
+fine95[7]=L('酸至少80%','Sour ≥80%','酸味80%以上');
+fine95[8]=L('苦至少80%','Bitter ≥80%','苦さ80%以上');
+fine95[9]=L('十種樹果','10 different berries','きのみ10種類');
+fine95[10]=L('四種樹果','4 different berries','きのみ4種類');
+ refreshDexLabels();
+ switchDexTab(tabBerries.classList.contains('active')?'berries':'hazards');
+ updateHud();
+}
+function refreshDexLabels(){
+ document.querySelectorAll('#pageBerries [data-icon]').forEach(ic=>{
+  const b=BERRY_TYPES.find(v=>v.id===ic.dataset.icon);if(!b)return;
+  const card=ic.parentElement,tag=card.querySelector('.berry-tag'),flavor=card.querySelector('.berry-flavor');
+  card.querySelector('.berry-name').textContent=b.name;
+  if(locale==='en'){
+   tag.title=tag.textContent;tag.textContent=tag.textContent.replace(/Small|Medium|Large/g,x=>({Small:'S',Medium:'M',Large:'L'})[x]);
+   flavor.textContent=['Sp','Sw','Dr','Bi','So'].filter((_,i)=>b.flavor[i]>0).join('·');
+   flavor.title=berryLabel(b);flavor.setAttribute('aria-label',berryLabel(b));
+  }else{tag.removeAttribute('title');flavor.textContent=berryLabel(b);flavor.removeAttribute('title');flavor.removeAttribute('aria-label')}
+ });
+}
+refreshDexLabels();

@@ -1,6 +1,6 @@
 const prefs=JSON.parse(localStorage.getItem('bn95options')||'{}'),quality=JSON.parse(localStorage.getItem('bn95cups')||'{}')
 let daily=false,dayKey='',seed95=1,streak=0,longest=0,level=-1,freeze=0
-const grades=['未成','普通','上品','特上','極品']
+const grades=[L('未成','Incomplete','未完成'),L('普通','Standard','普通'),L('上品','Fine','上品'),L('特上','Great','特上'),L('極品','Master','極品')]
 function date95(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())}
 function random95(){return daily?(seed95=seed95*16807%2147483647)/2147483647:Math.random()}
 function tier(){return daily?Math.min(4,Math.floor(wave/10)): [500,1500,3000,5000].filter(n=>score>=n).length}
@@ -12,13 +12,13 @@ function grade95(){
 }
 function extra95(which,g){
  if(which==='options'){
- for(let [key,name] of [['low','低特效'],['dim','減少閃光'],['buzz','精斬震動']]){
- let el=document.createElement('button');function sync(){el.textContent=name+' · '+(prefs[key]?'開':'關');el.setAttribute('aria-pressed',!!prefs[key])}
+ for(let [key,name] of [['low',L('低特效','Reduced effects','軽量エフェクト')],['dim',L('減少閃光','Reduce flashes','点滅軽減')],['buzz',L('精斬震動','Precision vibration','精密斬り振動')]]){
+ let el=document.createElement('button');function sync(){el.textContent=name+' · '+(prefs[key]?L('開','On','開'):L('關','Off','關'));el.setAttribute('aria-pressed',!!prefs[key])}
  el.onclick=()=>{prefs[key]=!prefs[key];localStorage.setItem('bn95options',JSON.stringify(prefs));sync()};sync();g.append(el)}
  }
  if(which==='daily'){
  let day=date95(),a=document.createElement('button');a.className='daily-card';a.style.gridColumn='1/-1'
- a.innerHTML='<b>每日修行 ／ '+day+'</b><span>限時 45 秒・三顆心・固定果序</span><span>'+['精斬再加 5 分','連擊獎勵加倍','每果加 3 分'][Number(day.replaceAll('-',''))%3]+'</span><span>今日最佳 '+(localStorage.getItem('bn95day'+day)||0)+' 分</span><b>開始挑戰</b>'
+ a.innerHTML=L('<b>每日修行 ／ ','<b>Daily training ／ ','<b>日替わり修行 ／ ')+day+L('</b><span>限時 45 秒・三顆心・固定果序</span><span>','</b><span>45 seconds · 3 lives · fixed berry order</span><span>','</b><span>45秒・ライフ3・固定きのみ順</span><span>')+[L('精斬再加 5 分','+5 per precise cut','精密斬り+5点'),L('連擊獎勵加倍','Double combo bonus','連撃ボーナス2倍'),L('每果加 3 分','+3 per berry','きのみごとに+3点')][Number(day.replaceAll('-',''))%3]+L('</span><span>今日最佳 ','</span><span>Today best: ','</span><span>今日の最高 ')+(localStorage.getItem('bn95day'+day)||0)+L(' 分</span><b>開始挑戰</b>',' pts</span><b>Start challenge</b>',' 点</span><b>挑戦開始</b>')
  a.onclick=()=>{archive.close();stage=0;practice=false;daily=true;startGame()};g.append(a)
  }
 }
@@ -36,7 +36,7 @@ function ink95(){
  }
  ctx.restore()
 }
-const fine95=['甜苦各40%以上，差距不超過12%','辣至少80%','澀酸各至少40%','五味差距不超過6%','甜至少80%','苦酸各至少43%','澀至少80%','酸至少80%','苦至少80%','十種樹果','四種樹果']
+const fine95=[L('甜苦各40%以上，差距不超過12%','Sweet & Bitter ≥40% each, gap ≤12%','甘さ・苦さが各40%以上、差12%以内'),L('辣至少80%','Spicy ≥80%','辛さ80%以上'),L('澀酸各至少40%','Dry & Sour ≥40% each','渋さ・酸味が各40%以上'),L('五味差距不超過6%','Five flavors within 6%','五味の差6%以内'),L('甜至少80%','Sweet ≥80%','甘さ80%以上'),L('苦酸各至少43%','Bitter & Sour ≥43% each','苦さ・酸味が各43%以上'),L('澀至少80%','Dry ≥80%','渋さ80%以上'),L('酸至少80%','Sour ≥80%','酸味80%以上'),L('苦至少80%','Bitter ≥80%','苦さ80%以上'),L('十種樹果','10 different berries','きのみ10種類'),L('四種樹果','4 different berries','きのみ4種類')]
 function seal95(c){
- c.save();c.translate(185,35);c.rotate(-.12);c.strokeStyle='#aa3926';c.fillStyle='#a53221';c.lineWidth=2;c.strokeRect(-16,-20,32,40);c.strokeRect(-13,-17,26,34);c.font='15px Iansui,serif';c.textAlign='center';let word=stage===4?grades[grade95()]:'錦釀';c.fillText(word[0],0,-3);c.fillText(word[1],0,13);c.restore()
+ c.save();c.translate(185,35);c.rotate(-.12);c.strokeStyle='#aa3926';c.fillStyle='#a53221';c.lineWidth=2;c.strokeRect(-16,-20,32,40);c.strokeRect(-13,-17,26,34);c.font=L('15px Iansui,serif','15px Iansui,serif','15px Yuji,Iansui,serif');c.textAlign='center';let word=locale==='en'?(stage===4?['--','OK','FN','GR','MS'][grade95()]:'BN'):(stage===4?grades[grade95()]:L('錦釀','BN','錦醸'));c.fillText(word[0],0,-3);c.fillText(word[1],0,13);c.restore()
 }

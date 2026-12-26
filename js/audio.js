@@ -39,14 +39,14 @@ const AudioMix=(()=>{
     const silent=state.mute||(state.music===0&&state.effects===0);
     for(const id of ['coverMuteBtn','hudMuteBtn']){
       const b=document.getElementById(id);
-      b.title='音量設定';b.setAttribute('aria-label',silent?'音量設定（靜音）':'音量設定');b.setAttribute('aria-haspopup','dialog');
+      b.title=L('音量設定','Audio settings','音量設定');b.setAttribute('aria-label',silent?L('音量設定（靜音）','Audio (muted)','音量設定（ミュート）'):L('音量設定','Audio settings','音量設定'));b.setAttribute('aria-haspopup','dialog');
       b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z" fill="#e6c17755"/>'+(silent?'<path d="M16 9L22 15M22 9L16 15"/>':'<path d="M15 8Q20 12 15 16M18 4Q26 12 18 20"/>')+'</svg>';
     }
     for(const [id,key] of [['musicLevel','music'],['effectsLevel','effects']]){
       const el=document.getElementById(id);el.value=state[key];el.style.setProperty('--level',state[key]+'%');
       document.getElementById(key+'Value').textContent=state[key]+'%';
     }
-    const button=document.getElementById('muteAll');button.textContent=state.mute?'解除靜音':'全部靜音';button.setAttribute('aria-pressed',String(state.mute));
+    const button=document.getElementById('muteAll');button.textContent=state.mute?L('解除靜音','Unmute all','ミュート解除'):L('全部靜音','Mute all','すべてミュート');button.setAttribute('aria-pressed',String(state.mute));
   }
   function save(){write('berryMusicVolume',state.music);write('berryEffectsVolume',state.effects);write('pokemonBerryMuted',+state.mute);refresh();api.onchange?.();}
   for(const [id,key] of [['musicLevel','music'],['effectsLevel','effects']])document.getElementById(id).addEventListener('input',e=>{state[key]=clamp(e.target.value,0);save();});

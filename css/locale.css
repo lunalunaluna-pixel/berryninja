@@ -20,7 +20,7 @@ html[lang=en] #pick em{font-size:clamp(9px,1.15vw,12px)}
 html[lang=en] #orderBar:not(:empty):not([hidden]){font-size:clamp(10px,1.5vw,17px);max-width:52vw;white-space:normal;text-align:center}
 html[lang=en] #brewHint:not([hidden]){white-space:normal;text-align:center;max-width:78vw;width:max-content}
 html[lang=en] #meter:not(:empty){font-size:clamp(10px,1.55vw,16px)}
-@font-face{font-family:Yuji;src:url('../assets/fonts/Yuji.woff?v=954') format('woff');font-display:swap}
+@font-face{font-family:Yuji;src:url('../assets/fonts/Yuji.woff?v=955') format('woff');font-display:swap}
 html[lang=ja] body,html[lang=ja] button,html[lang=ja] select,html[lang=ja] #pick button,html[lang=ja] #pick em,html[lang=ja] #meter,html[lang=ja] #orderBar,html[lang=ja] #archive *,html[lang=ja] .berry-name,html[lang=ja] .berry-tag,html[lang=ja] .stat-line,html[lang=ja] .fn-rule-pill,html[lang=ja] .berry-item,html[lang=ja] #scroll *,html[lang=ja] #pauseTip,html[lang=ja] #phase9,html[lang=ja] #brewHint{font-family:Yuji,Iansui,serif!important}
 html[lang=ja] h1.title{font-family:Yuji,Iansui,serif!important;font-size:clamp(22px,min(4.6vw,9.8vh),57px)!important}
 html[lang=ja] .fn-play-wrap .fn-rule-pill{font-size:clamp(9px,min(1.42vw,3.2vh),16px);white-space:normal}
@@ -35,3 +35,18 @@ html[lang=ja] .fn-ninja-badge{white-space:nowrap;font-size:clamp(11px,1.8vw,18px
 #languageControl svg{flex:none}
 #languageControl{right:clamp(102px,13vw,126px)}
 @media(max-width:590px){#languageControl{right:102px}}
+
+/* Shared title toolbar: same button dimensions for all three icons. */
+#languageBtn{position:relative}
+body:has(#startOverlay.hidden) #languageBtn,body:has(#startOverlay.hidden) #languageMenu{display:none!important}
+#languageMenu{position:absolute;top:calc(100% + 8px);right:0;display:grid;min-width:145px;padding:5px;gap:4px;background:#17384a;border:3px double #edce91;box-shadow:3px 4px #071c2c80;z-index:100}
+#languageMenu[hidden]{display:none!important}
+#coverTools #languageMenu button{display:flex;align-items:center;justify-content:space-between;width:100%;height:auto;min-height:35px;background:#17384a;color:#ffe9b9;font:15px Iansui,Yuji,serif;border:1px solid #a88c5d;padding:6px 9px;cursor:pointer}
+#coverTools #languageMenu button[aria-checked=true]{background:#a73621;border-color:#ffe9b9}
+#coverTools #languageMenu button[aria-checked=true]::after{content:'✓';margin-left:8px}
+#pauseOverlay #pauseAudioBtn{display:flex;align-items:center;justify-content:center;text-align:center}
+html[lang=en] #pageBerries .berry-tag,html[lang=en] #pageBerries .berry-flavor{white-space:nowrap;font-size:clamp(10px,1.35vw,15px)}
+html[lang=ja] #audioSettings strong,html[lang=ja] #audioSettings label,html[lang=ja] #audioSettings button{font-family:Yuji,Iansui,serif!important}
+/* Fit abbreviated tastes inside even the narrowest berry card. */
+html[lang=en] #pageBerries .berry-flavor{max-width:100%;font-size:clamp(8px,1.15vw,13px);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.18}
+html[lang=en] #pageBerries .berry-tag{font-size:clamp(9px,1.23vw,14px);letter-spacing:0;white-space:normal;max-width:100%;line-height:1.2}

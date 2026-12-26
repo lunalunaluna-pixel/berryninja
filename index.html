@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>寶可夢樹果忍者</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>寶可夢樹果忍者 · V9.5.5</title>
   
 
 
@@ -11,11 +11,10 @@
 
 
 
-<link rel="preload" href="./assets/fonts/Iansui.woff?v=954" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="./css/game.css?v=954">
-<link rel="stylesheet" href="./css/audio.css?v=954">
-<script>(()=>{const pages={zh:'index.html',ja:'ja.html',en:'en.html'}, current='zh'; let saved;try{saved=localStorage.getItem('berryNinjaLang')}catch(e){};const requested=new URLSearchParams(location.search).get('lang');const pref=(navigator.language||'').toLowerCase();let desired=pages[requested]?requested:pages[saved]?saved:pref.startsWith('ja')?'ja':pref.startsWith('en')?'en':'zh';if(current==='zh'&&desired!=='zh'){location.replace('./'+pages[desired]);return;}try{localStorage.setItem('berryNinjaLang',current)}catch(e){};document.addEventListener('DOMContentLoaded',()=>{const select=document.getElementById('languageSelect');select.value=current;select.addEventListener('change',()=>{const lang=select.value;if(!pages[lang])return;try{localStorage.setItem('berryNinjaLang',lang)}catch(e){};location.href='./'+pages[lang]+'?lang='+lang;});});})();</script>
-<link rel="stylesheet" href="./css/locale.css?v=954">
+<link rel="preload" href="./assets/fonts/Iansui.woff?v=955" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./css/game.css?v=955">
+<link rel="stylesheet" href="./css/audio.css?v=955">
+<link rel="stylesheet" href="./css/locale.css?v=955">
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -23,250 +22,250 @@
   <!-- 直向提示遮罩 -->
   <div id="rotateOverlay">
     <div class="rotate-icon">📱</div>
-    <h2 style="margin:0;color:#ffe066;font-size:22px;">請將裝置橫放</h2>
-    <p style="margin:0;color:#f0dfc8;font-size:14px;">轉為橫向後即可點擊右上角「全螢幕」並開始遊戲</p>
+    <h2 style="margin:0;color:#ffe066;font-size:22px;" data-locale-node="4">請將裝置橫放</h2>
+    <p style="margin:0;color:#f0dfc8;font-size:14px;" data-locale-node="5">轉為橫向後即可點擊右上角「全螢幕」並開始遊戲</p>
   </div>
 
   <!-- 封面右上角工具列 -->
   <div id="coverTools">
-    <button id="coverMuteBtn" class="btn-pill icon-only" type="button" aria-label="音量設定"></button>
-    <button id="coverFsBtn" class="btn-pill icon-only" type="button" aria-label="切換全螢幕"></button>
-  </div>
+    <button id="languageBtn" class="btn-pill icon-only" type="button" aria-label="Language" title="Language" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18M5.2 6.5h13.6M5.2 17.5h13.6"></path></svg></button><button id="coverMuteBtn" class="btn-pill icon-only" type="button" aria-label="音量設定" data-locale-node="7"></button>
+    <button id="coverFsBtn" class="btn-pill icon-only" type="button" aria-label="切換全螢幕" data-locale-node="8"></button>
+  <div id="languageMenu" role="menu" aria-label="Language" hidden><button role="menuitemradio" data-lang="zh" aria-checked="false">繁體中文</button><button role="menuitemradio" data-lang="ja" aria-checked="false">日本語</button><button role="menuitemradio" data-lang="en" aria-checked="false">English</button></div></div>
 
   <!-- 遊戲中 HUD -->
   <div id="hud">
     <div class="hud-left">
       <div class="hud-pill">
         <div id="scoreDisplay">0</div>
-        <div id="bestDisplay">最高分：0</div>
+        <div id="bestDisplay" data-locale-node="13">最高分：0</div>
       </div>
     </div>
     <div class="hud-right">
       <div class="hud-pill">
         <div id="livesDisplay"></div>
       </div>
-      <button id="hudMuteBtn" class="btn-pill" type="button" aria-label="音量設定"></button>
-      <button id="hudPauseBtn" class="btn-pill" type="button" aria-label="暫停遊戲" title="暫停遊戲"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
-      <button id="hudFsBtn" class="btn-pill" type="button" aria-label="切換全螢幕"></button>
+      <button id="hudMuteBtn" class="btn-pill" type="button" aria-label="音量設定" data-locale-node="17"></button>
+      <button id="hudPauseBtn" class="btn-pill" type="button" aria-label="暫停遊戲" title="暫停遊戲" data-locale-node="18"><svg viewbox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4H10V20H5ZM14 4H19V20H14Z"></path></svg></button>
+      <button id="hudFsBtn" class="btn-pill" type="button" aria-label="切換全螢幕" data-locale-node="21"></button>
     </div>
   </div>
 
-  <dialog id="audioSettings" aria-label="音量設定">
-<header><strong>音量設定</strong><button id="audioClose" aria-label="關閉音量設定" type="button">×</button></header>
-<label for="musicLevel"><span>背景音樂</span><output id="musicValue"></output></label>
-<input id="musicLevel" type="range" min="0" max="100" step="1" aria-label="背景音樂音量">
-<label for="effectsLevel"><span>遊戲音效</span><output id="effectsValue"></output></label>
-<input id="effectsLevel" type="range" min="0" max="100" step="1" aria-label="遊戲音效音量">
-<button id="muteAll" type="button" aria-pressed="false">全部靜音</button>
+  <dialog id="audioSettings" aria-label="音量設定" data-locale-node="22">
+<header><strong data-locale-node="24">音量設定</strong><button id="audioClose" aria-label="關閉音量設定" type="button" data-locale-node="25">×</button></header>
+<label for="musicLevel"><span data-locale-node="27">背景音樂</span><output id="musicValue"></output></label>
+<input id="musicLevel" type="range" min="0" max="100" step="1" aria-label="背景音樂音量" data-locale-node="29">
+<label for="effectsLevel"><span data-locale-node="31">遊戲音效</span><output id="effectsValue"></output></label>
+<input id="effectsLevel" type="range" min="0" max="100" step="1" aria-label="遊戲音效音量" data-locale-node="33">
+<button id="muteAll" type="button" aria-pressed="false" data-locale-node="34">全部靜音</button>
 </dialog>
-<dialog id="archive"></dialog><div id="phase9"></div><dialog id="pick"></dialog><div id="orderBar"></div><div id="meter"></div><div id="comboBanner"></div><div id="sunStatus" hidden></div><div id="brewHint" hidden></div><button id="brewFinish" hidden>完成調飲</button>
+<dialog id="archive"></dialog><div id="phase9"></div><dialog id="pick"></dialog><div id="orderBar"></div><div id="meter"></div><div id="comboBanner"></div><div id="sunStatus" hidden></div><div id="brewHint" hidden></div><button id="brewFinish" hidden data-locale-node="43">完成調飲</button>
 
   <!-- 飛水手裡劍技能按鈕 -->
-  <button id="shurikenBtn" type="button" aria-label="飛水手裡劍">
-    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+  <button id="shurikenBtn" type="button" aria-label="飛水手裡劍" data-locale-node="44">
+    <svg class="shuriken-icon" viewbox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"></circle>
     </svg>
-    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    <svg class="shuriken-icon" viewbox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"></circle>
     </svg>
-    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    <svg class="shuriken-icon" viewbox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"></circle>
     </svg>
-    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    <svg class="shuriken-icon" viewbox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"></circle>
     </svg>
-    <svg class="shuriken-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"/>
+    <svg class="shuriken-icon" viewbox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24L32 2Z" fill="#508795" stroke="#ffe6aa" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="32" cy="32" r="7" fill="#142d3e" stroke="#ffe6aa" stroke-width="2.5"></circle>
     </svg>
   </button>
 
   <!-- 開始畫面 -->
   <div id="startOverlay" class="overlay">
-    <button id="special" onclick="board()">特別修行</button><button id="journal" onclick="openArchive()">修行卷物</button><label id="languageControl"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.5" ry="8"/><path d="M2 10h16M4 5.5h12M4 14.5h12"/></svg><select id="languageSelect" aria-label="Language"><option value="zh">繁體中文</option><option value="ja">日本語</option><option value="en">English</option></select></label><div class="fn-cover">
+    <button id="special" onclick="board()" data-locale-node="61">特別修行</button><button id="journal" onclick="openArchive()" data-locale-node="62">修行卷物</button><div class="fn-cover">
       <div class="fn-side-ninja">
         <canvas width="400" height="400" class="fn-ninja-img fn-ninja-left"></canvas>
-        <div class="fn-ninja-badge">甲賀忍蛙</div>
+        <div class="fn-ninja-badge" data-locale-node="75">甲賀忍蛙</div>
       </div>
 
       <div class="fn-center">
         <div class="fn-logo-wrap">
-          <div class="fn-kicker">錦繪・居合道場</div>
-          <h1 class="title">寶可夢樹果忍者</h1>
+          <div class="fn-kicker" data-locale-node="78">錦繪・居合道場</div>
+          <h1 class="title" data-locale-node="79">寶可夢樹果忍者</h1>
         </div>
 
         <div class="fn-parchment">
           <div class="fn-parchment-head">
             <div class="dex-tabs" role="tablist">
-              <button id="tabBerries" class="dex-tab active" type="button" role="tab" aria-selected="true">樹果圖鑑</button>
-              <button id="tabHazards" class="dex-tab" type="button" role="tab" aria-selected="false">寶可夢圖鑑</button>
+              <button id="tabBerries" class="dex-tab active" type="button" role="tab" aria-selected="true" data-locale-node="83">樹果圖鑑</button>
+              <button id="tabHazards" class="dex-tab" type="button" role="tab" aria-selected="false" data-locale-node="84">寶可夢圖鑑</button>
             </div>
-            <div id="turns"><button aria-label="上一頁樹果"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M11 2L5 8L11 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><button aria-label="下一頁樹果"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 2L11 8L5 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div><span id="dexHint"></span>
+            <div id="turns"><button aria-label="上一頁樹果" data-locale-node="86"><svg width="16" height="16" viewbox="0 0 16 16"><path d="M11 2L5 8L11 14" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button><button aria-label="下一頁樹果" data-locale-node="89"><svg width="16" height="16" viewbox="0 0 16 16"><path d="M5 2L11 8L5 14" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button></div><span id="dexHint"></span>
           </div>
           <div id="pageBerries" class="dex-page berry-slider active">
             <div class="berry-item">
               <canvas data-icon="oran"></canvas>
-              <div class="berry-name">橙橙果</div>
-              <div class="berry-tag">中型・+15</div>
-              <div class="berry-flavor">五味</div>
+              <div class="berry-name" data-locale-node="96">橙橙果</div>
+              <div class="berry-tag" data-locale-node="97">中型・+15</div>
+              <div class="berry-flavor" data-locale-node="98">五味</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="sitrus"></canvas>
-              <div class="berry-name">文柚果</div>
-              <div class="berry-tag">大型・+1 HP</div>
-              <div class="berry-flavor">五味</div>
+              <div class="berry-name" data-locale-node="101">文柚果</div>
+              <div class="berry-tag" data-locale-node="102">大型・+1 HP</div>
+              <div class="berry-flavor" data-locale-node="103">五味</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="leppa"></canvas>
-              <div class="berry-name">蘋野果</div>
-              <div class="berry-tag">中型・+1 PP</div>
-              <div class="berry-flavor">辣</div>
+              <div class="berry-name" data-locale-node="106">蘋野果</div>
+              <div class="berry-tag" data-locale-node="107">中型・+1 PP</div>
+              <div class="berry-flavor" data-locale-node="108">辣</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="rawst"></canvas>
-              <div class="berry-name">莓莓果</div>
-              <div class="berry-tag">小型・+25</div>
-              <div class="berry-flavor">苦</div>
+              <div class="berry-name" data-locale-node="111">莓莓果</div>
+              <div class="berry-tag" data-locale-node="112">小型・+25</div>
+              <div class="berry-flavor" data-locale-node="113">苦</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="pinap"></canvas>
-              <div class="berry-name">凰梨果</div>
-              <div class="berry-tag">大型・+10</div>
-              <div class="berry-flavor">辣・酸</div>
+              <div class="berry-name" data-locale-node="116">凰梨果</div>
+              <div class="berry-tag" data-locale-node="117">大型・+10</div>
+              <div class="berry-flavor" data-locale-node="118">辣・酸</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="tamato"></canvas>
-              <div class="berry-name">莓榴果</div>
-              <div class="berry-tag">中型・+20</div>
-              <div class="berry-flavor">辣・澀</div>
+              <div class="berry-name" data-locale-node="121">莓榴果</div>
+              <div class="berry-tag" data-locale-node="122">中型・+20</div>
+              <div class="berry-flavor" data-locale-node="123">辣・澀</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="durin"></canvas>
-              <div class="berry-name">金枕果</div>
-              <div class="berry-tag">大型・+14</div>
-              <div class="berry-flavor">苦・酸</div>
+              <div class="berry-name" data-locale-node="126">金枕果</div>
+              <div class="berry-tag" data-locale-node="127">大型・+14</div>
+              <div class="berry-flavor" data-locale-node="128">苦・酸</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="cornn"></canvas>
-              <div class="berry-name">玉黍果</div>
-              <div class="berry-tag">中型・+22</div>
-              <div class="berry-flavor">甜・苦</div>
+              <div class="berry-name" data-locale-node="131">玉黍果</div>
+              <div class="berry-tag" data-locale-node="132">中型・+22</div>
+              <div class="berry-flavor" data-locale-node="133">甜・苦</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="melon"></canvas>
-              <div class="berry-name">樂芭果</div>
-              <div class="berry-tag">中型・+18</div>
-              <div class="berry-flavor">辣・甜</div>
+              <div class="berry-name" data-locale-node="136">樂芭果</div>
+              <div class="berry-tag" data-locale-node="137">中型・+18</div>
+              <div class="berry-flavor" data-locale-node="138">辣・甜</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="spikypur"></canvas>
-              <div class="berry-name">異奇果</div>
-              <div class="berry-tag">小型・+25</div>
-              <div class="berry-flavor">甜・澀</div>
+              <div class="berry-name" data-locale-node="141">異奇果</div>
+              <div class="berry-tag" data-locale-node="142">小型・+25</div>
+              <div class="berry-flavor" data-locale-node="143">甜・澀</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="bicolor"></canvas>
-              <div class="berry-name">椰木果</div>
-              <div class="berry-tag">大型・+12</div>
-              <div class="berry-flavor">澀・苦</div>
+              <div class="berry-name" data-locale-node="146">椰木果</div>
+              <div class="berry-tag" data-locale-node="147">大型・+12</div>
+              <div class="berry-flavor" data-locale-node="148">澀・苦</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="cheri"></canvas>
-              <div class="berry-name">櫻子果</div>
-              <div class="berry-tag">小型・+30</div>
-              <div class="berry-flavor">辣</div>
+              <div class="berry-name" data-locale-node="151">櫻子果</div>
+              <div class="berry-tag" data-locale-node="152">小型・+30</div>
+              <div class="berry-flavor" data-locale-node="153">辣</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="chesto"></canvas>
-              <div class="berry-name">零餘果</div>
-              <div class="berry-tag">小型・+20</div>
-              <div class="berry-flavor">酸</div>
+              <div class="berry-name" data-locale-node="156">零餘果</div>
+              <div class="berry-tag" data-locale-node="157">小型・+20</div>
+              <div class="berry-flavor" data-locale-node="158">酸</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="lum"></canvas>
-              <div class="berry-name">木子果</div>
-              <div class="berry-tag">中型・+20</div>
-              <div class="berry-flavor">辣甜澀苦</div>
+              <div class="berry-name" data-locale-node="161">木子果</div>
+              <div class="berry-tag" data-locale-node="162">中型・+20</div>
+              <div class="berry-flavor" data-locale-node="163">辣甜澀苦</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="pecha"></canvas>
-              <div class="berry-name">桃桃果</div>
-              <div class="berry-tag">中型・+18</div>
-              <div class="berry-flavor">甜</div>
+              <div class="berry-name" data-locale-node="166">桃桃果</div>
+              <div class="berry-tag" data-locale-node="167">中型・+18</div>
+              <div class="berry-flavor" data-locale-node="168">甜</div>
             </div>
             <div class="berry-item">
               <canvas data-icon="aspear"></canvas>
-              <div class="berry-name">利木果</div>
-              <div class="berry-tag">中型・+18</div>
-              <div class="berry-flavor">澀</div>
+              <div class="berry-name" data-locale-node="171">利木果</div>
+              <div class="berry-tag" data-locale-node="172">中型・+18</div>
+              <div class="berry-flavor" data-locale-node="173">澀</div>
             </div>
-<div class="berry-item"><canvas data-icon="payapa"></canvas><div class="berry-name">福祿果</div><div class="berry-tag">中型・+20</div><div class="berry-flavor">酸・甜</div></div>
-<div class="berry-item"><canvas data-icon="yache"></canvas><div class="berry-name">番荔果</div><div class="berry-tag">大型・+14</div><div class="berry-flavor">酸・澀</div></div>
-<div class="berry-item"><canvas data-icon="wepear"></canvas><div class="berry-name">西梨果</div><div class="berry-tag">小型・+25</div><div class="berry-flavor">酸・苦</div></div>
+<div class="berry-item"><canvas data-icon="payapa"></canvas><div class="berry-name" data-locale-node="176">福祿果</div><div class="berry-tag" data-locale-node="177">中型・+20</div><div class="berry-flavor" data-locale-node="178">酸・甜</div></div>
+<div class="berry-item"><canvas data-icon="yache"></canvas><div class="berry-name" data-locale-node="181">番荔果</div><div class="berry-tag" data-locale-node="182">大型・+14</div><div class="berry-flavor" data-locale-node="183">酸・澀</div></div>
+<div class="berry-item"><canvas data-icon="wepear"></canvas><div class="berry-name" data-locale-node="186">西梨果</div><div class="berry-tag" data-locale-node="187">小型・+25</div><div class="berry-flavor" data-locale-node="188">酸・苦</div></div>
           </div>
           <div id="pageHazards" class="dex-page hazard-grid">
             <div class="berry-item danger">
               <canvas data-icon="applin"></canvas>
-              <div class="berry-name">啃果蟲 <span style="font-size:10px;color:#a81c1c;font-weight:800;">60%</span></div>
-              <div class="berry-tag">蟲撲</div>
+              <div class="berry-name" data-locale-node="192">啃果蟲 <span style="font-size:10px;color:#a81c1c;font-weight:800;">60%</span></div>
+              <div class="berry-tag" data-locale-node="194">蟲撲</div>
               <div class="berry-flavor">-1 HP</div>
             </div>
             <div class="berry-item danger">
               <canvas data-icon="cherubi"></canvas>
-              <div class="berry-name">櫻花寶 <span style="font-size:10px;color:#a81c1c;font-weight:800;">25%</span></div>
-              <div class="berry-tag">大晴天</div>
-              <div class="berry-flavor">大晴天 6 秒・果速 +20%</div>
+              <div class="berry-name" data-locale-node="198">櫻花寶 <span style="font-size:10px;color:#a81c1c;font-weight:800;">25%</span></div>
+              <div class="berry-tag" data-locale-node="200">大晴天</div>
+              <div class="berry-flavor" data-locale-node="201">大晴天 6 秒・果速 +20%</div>
             </div>
             <div class="berry-item danger">
               <canvas data-icon="bounsweet"></canvas>
-              <div class="berry-name">甜竹竹 <span style="font-size:10px;color:#a81c1c;font-weight:800;">15%</span></div>
-              <div class="berry-tag">甜甜香氣</div>
-              <div class="berry-flavor">招引啃果蟲 6 秒</div>
+              <div class="berry-name" data-locale-node="204">甜竹竹 <span style="font-size:10px;color:#a81c1c;font-weight:800;">15%</span></div>
+              <div class="berry-tag" data-locale-node="206">甜甜香氣</div>
+              <div class="berry-flavor" data-locale-node="207">招引啃果蟲 6 秒</div>
             </div>
           </div>
         </div>
 
         <div class="fn-play-wrap">
-          <button id="startBtn" class="fn-play-btn" type="button" aria-label="開始遊戲">
+          <button id="startBtn" class="fn-play-btn" type="button" aria-label="開始遊戲" data-locale-node="209">
             <div class="fn-play-ring"></div>
             <div class="fn-play-core">
-              <span>開始</span>
-              <span>修 行</span>
+              <span data-locale-node="212">開始</span>
+              <span data-locale-node="213">修 行</span>
             </div>
           </button>
           <div class="fn-rule-pill">
-<span><svg viewBox="0 0 24 24"><path d="M2 21Q16 16 22 2Q12 13 2 21Z" fill="#ffde91"/><path d="M3 13L9 20M5 5V11M2 8H8" stroke="#ffde91" stroke-width="1.6"/></svg>滑動切開樹果，連擊得高分</span>
-<span><svg viewBox="0 0 24 24"><path d="M12 21C-10 7 6 -1 12 7C18 -1 34 7 12 21Z" fill="#dc5841" stroke="#ffe6ab" stroke-width="1.5"/></svg>漏切樹果或切到啃果蟲，扣一顆心</span>
+<span><svg viewbox="0 0 24 24" data-locale-node="216"><path d="M2 21Q16 16 22 2Q12 13 2 21Z" fill="#ffde91"></path><path d="M3 13L9 20M5 5V11M2 8H8" stroke="#ffde91" stroke-width="1.6"></path></svg>滑動切開樹果，連擊得高分</span>
+<span><svg viewbox="0 0 24 24" data-locale-node="220"><path d="M12 21C-10 7 6 -1 12 7C18 -1 34 7 12 21Z" fill="#dc5841" stroke="#ffe6ab" stroke-width="1.5"></path></svg>漏切樹果或切到啃果蟲，扣一顆心</span>
           </div>
         </div>
       </div>
 
       <div class="fn-side-ninja">
         <canvas width="400" height="400" class="fn-ninja-img fn-ninja-right"></canvas>
-        <svg class="windmark" viewBox="0 0 160 80" aria-hidden="true"><g fill="none" stroke="#18364a" stroke-width="3"><path d="M17 46Q51 6 88 26Q105 38 118 18M25 52Q54 19 78 32T114 37M41 57Q58 43 80 49T115 48M54 64Q76 55 96 62"/></g><path d="M24 4L38 24L62 19L43 35L49 58L33 40L9 44L28 29Z" fill="#a43022" stroke="#ffe7ae"/><circle cx="36" cy="31" r="3" fill="#ffe7ae"/></svg>
-        <div class="fn-ninja-badge">敏捷蟲</div>
+        <svg class="windmark" viewbox="0 0 160 80" aria-hidden="true"><g fill="none" stroke="#18364a" stroke-width="3"><path d="M17 46Q51 6 88 26Q105 38 118 18M25 52Q54 19 78 32T114 37M41 57Q58 43 80 49T115 48M54 64Q76 55 96 62"></path></g><path d="M24 4L38 24L62 19L43 35L49 58L33 40L9 44L28 29Z" fill="#a43022" stroke="#ffe7ae"></path><circle cx="36" cy="31" r="3" fill="#ffe7ae"></circle></svg>
+        <div class="fn-ninja-badge" data-locale-node="229">敏捷蟲</div>
       </div>
     </div>
   </div>
 
   <!-- 暫停畫面 -->
   <div id="pauseOverlay" class="overlay hidden">
-    <div class="card pause-card" role="dialog" aria-modal="true" aria-label="暫停修行"><div id="pauseMode"></div>
-      <h2 class="title" style="font-size:30px;">暫停修行</h2>
-      <div class="stat-line" id="pauseScore">目前分數：0</div>
-      <div id="pauseTip"></div><button id="pauseAudioBtn" type="button" class="btn-pill">音量設定</button><button id="resumeBtn" class="btn-primary" type="button">繼續遊戲</button>
-      <button id="quitBtn" class="btn-pill" type="button" style="justify-content:center;">返回主畫面</button>
+    <div class="card pause-card" role="dialog" aria-modal="true" aria-label="暫停修行" data-locale-node="231"><div id="pauseMode"></div>
+      <h2 class="title" style="font-size:30px;" data-locale-node="233">暫停修行</h2>
+      <div class="stat-line" id="pauseScore" data-locale-node="234">目前分數：0</div>
+      <div id="pauseTip"></div><button id="pauseAudioBtn" type="button" class="btn-pill" data-locale-node="236">音量設定</button><button id="resumeBtn" class="btn-primary" type="button" data-locale-node="237">繼續遊戲</button>
+      <button id="quitBtn" class="btn-pill" type="button" style="justify-content:center;" data-locale-node="238">返回主畫面</button>
     </div>
   </div>
 
   <!-- 結束畫面 -->
   <div id="gameOverOverlay" class="overlay hidden">
     <section id="scroll">
-      <header><h2>修行結束</h2><span id="course"></span></header>
+      <header><h2 data-locale-node="242">修行結束</h2><span id="course"></span></header>
       <div class="pages">
        <section class="brew">
         <canvas id="vista" width="650" height="650"></canvas>
@@ -275,22 +274,20 @@
         <div id="juiceLabel"></div>
        </section>
        <section class="taste">
-        <b>五 味 譜</b>
+        <b data-locale-node="251">五 味 譜</b>
         <canvas id="flavorCanvas"></canvas>
         <div id="flavorSummary"></div>
        </section>
        <section class="record">
-        <div class="scoreline"><strong id="finalScore"></strong><span id="rankSeal"></span><small>分</small><span id="newBestBadge">新紀錄</span></div>
+        <div class="scoreline"><strong id="finalScore"></strong><span id="rankSeal"></span><small data-locale-node="258">分</small><span id="newBestBadge" data-locale-node="259">新紀錄</span></div>
         <div id="finalBest"></div>
         <div id="finalSliced"></div>
         <div id="finalMaxCombo"></div>
         <small id="rankTarget952" hidden></small>
-        <div class="again"><button id="gameOverQuitBtn">回標題</button><button id="restartBtn">再玩一次</button></div>
+        <div class="again"><button id="gameOverQuitBtn" data-locale-node="265">回標題</button><button id="restartBtn" data-locale-node="266">再玩一次</button></div>
        </section>
       </div>
     </section>
   </div>
-  <script src="./js/audio.js?v=954"></script>
-<script src="./js/refine.js?v=954"></script><script src="./js/game.js?v=954"></script>
-</body>
+  <script src="./js/locale.js?v=955"></script><script src="./js/audio.js?v=955"></script><script src="./js/refine.js?v=955"></script><script src="./js/game.js?v=955"></script></body>
 </html>
