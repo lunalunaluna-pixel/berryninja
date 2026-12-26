@@ -61,3 +61,25 @@ html[lang=en] #pageBerries .berry-tag{font-size:clamp(9px,1.23vw,14px);letter-sp
 #scroll header{gap:.45em}
 #scroll header .langExtra{margin:0}
 @media(max-width:750px){#scroll header{font-size:.8em}#archive header .langExtra{flex:none;margin:0}#hud .hud-right{gap:5px;--sq:30px}#orderBar:not(:empty):not([hidden]){max-width:32vw;white-space:normal;text-align:center;left:36%;font-size:10px}}
+#comboBanner{white-space:pre-line;line-height:1.2;text-align:center;font-size:clamp(14px,2.25vw,26px);max-width:78vw;letter-spacing:.04em;text-shadow:0 2px 3px #14273a,1px 0 2px #14273a,-1px 0 2px #14273a}
+#pageHazards .berry-item{min-width:0;line-height:1.15}
+#pageHazards :is(.berry-flavor,.berry-tag){font-size:clamp(10px,min(1.46vw,3.25vh),17px);letter-spacing:0;white-space:normal;text-wrap:balance}
+html[lang=en] #pageHazards :is(.berry-flavor,.berry-tag){font-size:clamp(9px,min(1.26vw,3.1vh),16px)}
+#gameCanvas{touch-action:none}
+#archive button:focus-visible,#pick button:focus-visible,button:focus-visible{outline:2px solid #f5c265;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#comboBanner,#scoreDisplay,.fn-play-btn{transition:none!important;animation:none!important}}
+#startBtn .fn-play-core span{white-space:nowrap;line-height:1.14}
+html[lang=en] #startBtn .fn-play-core span:first-child{font-size:clamp(15px,4.4vh,21px);letter-spacing:.02em}
+@media(max-height:350px){
+ #startBtn .fn-play-core span:first-child{font-size:17px}
+ #startBtn .fn-play-core span:last-child{font-size:10px;letter-spacing:.04em}
+ #startBtn .fn-play-core{width:51px;height:51px}
+}
+
+@keyframes drift97{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -3%;rotate:1.6deg}}
+@media(prefers-reduced-motion:no-preference){.fn-ninja-img{animation:drift97 4.4s ease-in-out infinite}.fn-ninja-right.fn-ninja-img{animation-delay:-2.1s}}
+#hud .hud-right .langExtra{margin-left:0}
+#gameCanvas{overscroll-behavior:none;user-select:none;-webkit-touch-callout:none}
+#archive,#pick,#scroll,.pause-card,#pageBerries{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#archive section article canvas,#archive section button canvas{height:auto;max-width:100%;object-fit:contain}
+@media(max-height:370px){#hud .hud-right button{min-width:30px;min-height:30px}#hud .hud-right{gap:5px}#meter:not(:empty){font-size:11px}#pauseOverlay .pause-card{max-height:92dvh;overflow-y:auto}}

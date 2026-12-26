@@ -1,4 +1,4 @@
-const prefs=JSON.parse(localStorage.getItem('bn95options')||'{}'),quality=JSON.parse(localStorage.getItem('bn95cups')||'{}')
+const prefs=store96.object('bn95options'),quality=store96.object('bn95cups')
 let daily=false,dayKey='',seed95=1,streak=0,longest=0,level=-1,freeze=0
 const grades=[L('未成','Incomplete','未完成'),L('普通','Standard','普通'),L('上品','Fine','上品'),L('特上','Great','特上'),L('極品','Master','極品')]
 function date95(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())}
@@ -14,11 +14,11 @@ function extra95(which,g){
  if(which==='options'){
  for(let [key,name] of [['low',L('低特效','Reduced effects','軽量エフェクト')],['dim',L('減少閃光','Reduce flashes','点滅軽減')],['buzz',L('精斬震動','Precision vibration','精密斬り振動')]]){
  let el=document.createElement('button');function sync(){el.textContent=name+' · '+(prefs[key]?L('開','On','開'):L('關','Off','關'));el.setAttribute('aria-pressed',!!prefs[key])}
- el.onclick=()=>{prefs[key]=!prefs[key];localStorage.setItem('bn95options',JSON.stringify(prefs));sync()};sync();g.append(el)}
+ el.onclick=()=>{prefs[key]=!prefs[key];store96.setItem('bn95options',JSON.stringify(prefs));sync()};sync();g.append(el)}
  }
  if(which==='daily'){
  let day=date95(),a=document.createElement('button');a.className='daily-card';a.style.gridColumn='1/-1'
- a.innerHTML=L('<b>每日修行 ／ ','<b>Daily training ／ ','<b>日替わり修行 ／ ')+day+L('</b><span>限時 45 秒・三顆心・固定果序</span><span>','</b><span>45 seconds · 3 lives · fixed berry order</span><span>','</b><span>45秒・ライフ3・固定きのみ順</span><span>')+[L('精斬再加 5 分','+5 per precise cut','精密斬り+5点'),L('連擊獎勵加倍','Double combo bonus','連撃ボーナス2倍'),L('每果加 3 分','+3 per berry','きのみごとに+3点')][Number(day.replaceAll('-',''))%3]+L('</span><span>今日最佳 ','</span><span>Today best: ','</span><span>今日の最高 ')+(localStorage.getItem('bn95day'+day)||0)+L(' 分</span><b>開始挑戰</b>',' pts</span><b>Start challenge</b>',' 点</span><b>挑戦開始</b>')
+ a.innerHTML=L('<b>每日修行 ／ ','<b>Daily training ／ ','<b>日替わり修行 ／ ')+day+L('</b><span>限時 45 秒・三顆心・固定果序</span><span>','</b><span>45 seconds · 3 lives · fixed berry order</span><span>','</b><span>45秒・ライフ3・固定きのみ順</span><span>')+[L('精斬再加 5 分','+5 per precise cut','精密斬り+5点'),L('連擊獎勵加倍','Double combo bonus','連撃ボーナス2倍'),L('每果加 3 分','+3 per berry','きのみごとに+3点')][Number(day.replaceAll('-',''))%3]+L('</span><span>今日最佳 ','</span><span>Today best: ','</span><span>今日の最高 ')+(store96.getItem('bn95day'+day)||0)+L(' 分</span><b>開始挑戰</b>',' pts</span><b>Start challenge</b>',' 点</span><b>挑戦開始</b>')
  a.onclick=()=>{archive.close();stage=0;practice=false;daily=true;startGame()};g.append(a)
  }
 }

@@ -1,10 +1,10 @@
 /* Shared audio mixer. One music element for the entire game. */
 const AudioMix=(()=>{
-  const read=(k,f)=>{try{return localStorage.getItem(k)??f}catch{return f}};
-  const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
+  const read=(k,f)=>{try{return store96.getItem(k)??f}catch{return f}};
+  const write=(k,v)=>{try{store96.setItem(k,String(v))}catch{}};
   const clamp=(v,f)=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):f;
   const state={music:clamp(read('berryMusicVolume',45),45),effects:clamp(read('berryEffectsVolume',85),85),mute:read('pokemonBerryMuted','0')==='1'};
-  const bgm=new Audio('assets/audio/ninja-theme.mp3?v=952');bgm.loop=true;bgm.preload='none';bgm.playsInline=true;
+  const bgm=new Audio('assets/audio/ninja-theme.mp3?v=970');bgm.loop=true;bgm.preload='none';bgm.playsInline=true;
   const panel=document.getElementById('audioSettings');
   const effects=new Map();let context=null,musicBus=null,effectsBus=null,unlocked=false,active=true,playPending=false;
   const api={state,bgm,get effectsBus(){return effectsBus},onchange:null};
@@ -13,17 +13,29 @@ const AudioMix=(()=>{
   function activate(){
     if(!context){const AC=window.AudioContext||window.webkitAudioContext;if(AC){try{
       context=new AC();musicBus=context.createGain();effectsBus=context.createGain();
-      musicBus.connect(context.destination);effectsBus.connect(context.destination);
+      const mix=context.createDynamicsCompressor();
+      mix.threshold.value=-8;mix.knee.value=5;mix.ratio.value=4;mix.attack.value=.004;mix.release.value=.15;
+      const warmth=context.createBiquadFilter();warmth.type='highshelf';warmth.frequency.value=4300;warmth.gain.value=-1.8;
+      const rumble=context.createBiquadFilter();rumble.type='highpass';rumble.frequency.value=32;
+      musicBus.connect(rumble).connect(warmth).connect(mix);effectsBus.connect(mix);mix.connect(context.destination);
+      context.onstatechange=()=>{if(context.state==='interrupted'&&active&&!document.hidden&&unlocked)context.resume().catch(()=>{})};
       connectEffects();
     }catch{musicBus=null}}}
     // Must occur directly within a user gesture on mobile.
     if(context&&active&&!document.hidden)context.resume().catch(()=>{});
     apply();return context;
   }
+  function smooth97(param,v){
+    if(param.next97===v)return;
+    const now=context.currentTime;
+    if(param.next97==null)param.value=v;
+    else {param.cancelScheduledValues(now);param.setTargetAtTime(v,now,.009)}
+    param.next97=v;
+  }
   function apply(){
     const gate=state.mute?0:1;
-    if(musicBus&&!fallback){bgm.volume=1;musicBus.gain.value=gate*state.music/100;}else bgm.volume=gate*state.music/100;
-    if(effectsBus)effectsBus.gain.value=gate*state.effects/100;
+    if(musicBus&&!fallback){bgm.volume=1;smooth97(musicBus.gain,gate*state.music/100);}else bgm.volume=gate*state.music/100;
+    if(effectsBus)smooth97(effectsBus.gain,gate*state.effects/100);
     for(const [el,def] of effects)if(!def.node)el.volume=gate*def.level*state.effects/100;
   }
   let source=null,fallback=false;
@@ -52,16 +64,50 @@ const AudioMix=(()=>{
     return out;
   }
   async function play(){
-    if(!unlocked||!active||document.hidden||playPending||source)return;
+    if(!unlocked||!active||document.hidden||playPending||source||!bgm.paused)return;
     playPending=true;
     try{
       if(!context||!musicBus||fallback)throw Error('media fallback');
       const response=await fetch(bgm.src);
       if(!response.ok)throw Error('audio unavailable');
-      const buffer=joinLoop(await context.decodeAudioData(await response.arrayBuffer()));
+      const bytes=await response.arrayBuffer(),bytesLength=bytes.byteLength,raw=await context.decodeAudioData(bytes);
+      let buffer=raw,start=0,end=raw.duration;
+      // Match two performances of the same phrase. The intro plays just once.
+      if(bytesLength===878872 && Math.abs(raw.duration-36.9)<.04){
+        const rate=raw.sampleRate;let delay=Math.round(rate*1094272/44100);
+        const a=Math.round(rate*11.23),n=Math.round(rate*.23);
+        // Refine the splice for resampling on mobile audio devices.
+        const left=raw.getChannelData(0);let bestMatch=-Infinity,shift=0;
+        for(let off=-5;off<=5;off++){let m=0;
+          for(let j=a;j<a+n;j+=4)m+=left[j]*left[j+delay+off];
+          if(m>bestMatch){bestMatch=m;shift=off}
+        }
+        delay+=shift;
+        let xy=0,xx=0,yy=0;
+        for(let c=0;c<raw.numberOfChannels;c++){
+          const x=raw.getChannelData(c);
+          for(let j=a;j<a+n;j+=3){xy+=x[j]*x[j+delay];xx+=x[j]*x[j];yy+=x[j+delay]*x[j+delay]}
+        }
+        const corr=xy/Math.sqrt(xx*yy+1e-18);
+        if(corr>.65){
+          for(let c=0;c<raw.numberOfChannels;c++){
+            const x=raw.getChannelData(c);
+            for(let i=0;i<n;i++){
+              const j=a+i,u=i/(n-1),m=u*u*(3-2*u);
+              x[j+delay]=((1-m)*x[j+delay]+m*x[j])/Math.sqrt(1-2*m*(1-m)*(1-corr));
+            }
+          }
+          start=(a+n)/rate;end=(a+n+delay)/rate;
+        }
+      }
+      if(!start){buffer=joinLoop(raw);end=buffer.duration}
       const node=context.createBufferSource();node.buffer=buffer;node.loop=true;
-      node.loopStart=0;node.loopEnd=buffer.duration;node.connect(musicBus);
-      node.start(0,Math.min(.1,buffer.duration/2));source=node;
+      node.loopStart=start;node.loopEnd=end;
+      if(!active||document.hidden)await context.suspend().catch(()=>{});
+      const onset=context.createGain();
+      node.connect(onset).connect(musicBus);
+      onset.gain.setValueAtTime(0,context.currentTime);onset.gain.linearRampToValueAtTime(1,context.currentTime+.04);
+      node.start(0);source=node;
     }catch(error){
       fallback=true;apply();
       if(active&&!document.hidden&&bgm.paused)try{await bgm.play();if(!active||document.hidden)bgm.pause()}catch{}
@@ -69,7 +115,7 @@ const AudioMix=(()=>{
   }
   Object.defineProperty(api,'loopSource',{get:()=>source});
   function unlock(){if(document.hidden||!active)return;unlocked=true;activate();play();}
-  function sleep(){active=false;bgm.pause();if(context&&context.state==='running')context.suspend().catch(()=>{});}
+  function sleep(){active=false;bgm.pause();if(context&&context.state!=='closed')context.suspend().catch(()=>{});}
   function wake(){if(document.hidden)return;active=true;if(unlocked){activate();play();}}
   function refresh(){
     apply();
