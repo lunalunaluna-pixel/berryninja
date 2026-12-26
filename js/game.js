@@ -915,17 +915,56 @@ function arrowTrial(e,dt){
  e.bow+=dt;
  const lead=[1.33,1.15,.98][trialPhase()], flight=.34;
  if(e.bow<.31)return false;
+
  if(e.bow>=lead){
-   e.sliced=true;stolen++;spawnJuice(e.x,e.y,e.berry.juice,12);
-   loseLife(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'));return true
+   e.sliced=true;
+   stolen++;
+   spawnJuice(e.x,e.y,e.berry.juice,12);
+   loseLife(e.x,e.y,L('縫影！','Spirit Shackle!','かげぬい！'));
+   return true;
  }
- ctx.save();ctx.strokeStyle='#ffedbf';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+6,0,7);ctx.stroke();
- ctx.strokeStyle='#aa2133';ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.radius+6,-Math.PI/2,-Math.PI/2+6.283*(lead-e.bow)/(lead-.31));ctx.stroke();
+
+ ctx.save();
+
+ ctx.strokeStyle='#c2a6d4';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.arc(e.x,e.y,e.radius+6,0,7);
+ ctx.stroke();
+
+ ctx.strokeStyle='#4b205f';
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.arc(e.x,e.y,e.radius+6,-Math.PI/2,
+ -Math.PI/2+6.283*(lead-e.bow)/(lead-.31));
+ ctx.stroke();
+
  const u=Math.max(0,1-(lead-e.bow)/flight);
- ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.strokeStyle='#ffe7ccad';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.setLineDash([]);
- ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);ctx.rotate(Math.atan2(e.y-ay,e.x-ax));
- ctx.fillStyle='#f7dba4';ctx.strokeStyle='#321936';ctx.lineWidth=2;
- const arrow=new Path2D('M0 0L-15 -7L-11 -2H-38L-49 -7L-45 0L-49 7L-38 2H-11L-15 7Z');ctx.fill(arrow);ctx.stroke(arrow);ctx.restore();return false
+
+ ctx.setLineDash([6,6]);
+ ctx.lineWidth=2;
+ ctx.strokeStyle='#75448cbb';
+ ctx.beginPath();
+ ctx.moveTo(ax,ay);
+ ctx.lineTo(e.x,e.y);
+ ctx.stroke();
+ ctx.setLineDash([]);
+
+ ctx.translate(ax+(e.x-ax)*u,ay+(e.y-ay)*u);
+ ctx.rotate(Math.atan2(e.y-ay,e.x-ax));
+
+ ctx.fillStyle='#3e194f';
+ ctx.strokeStyle='#b99acb';
+ ctx.lineWidth=2;
+
+ const arrow=new Path2D(
+ 'M0 0L-15 -7L-11 -2H-38L-49 -7L-45 0L-49 7L-38 2H-11L-15 7Z'
+ );
+
+ ctx.fill(arrow);
+ ctx.stroke(arrow);
+ ctx.restore();
+ return false;
 }
 function markFruit(e,dt){
  if(stage===3)return arrowTrial(e,dt);
