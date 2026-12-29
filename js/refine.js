@@ -13,7 +13,7 @@ function grade95(){
 function extra95(which,g){
  if(which==='options'){
  for(let [key,name] of [['low',L('低特效','Reduced effects','軽量エフェクト')],['dim',L('減少閃光','Reduce flashes','点滅軽減')],['buzz',L('精斬震動','Precision vibration','精密斬り振動')]]){
- let el=document.createElement('button');function sync(){el.textContent=name+' · '+(prefs[key]?L('開','On','開'):L('關','Off','關'));el.setAttribute('aria-pressed',!!prefs[key])}
+let el=document.createElement('button');function sync(){el.textContent=name+' · '+(prefs[key]?L('開','On','オン'):L('關','Off','オフ'));el.setAttribute('aria-pressed',!!prefs[key])}
  el.onclick=()=>{prefs[key]=!prefs[key];store96.setItem('bn95options',JSON.stringify(prefs));sync()};sync();g.append(el)}
  }
  if(which==='daily'){
